@@ -79,7 +79,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     private sealed class Note
     {
         public NoteKind Kind;
-        public double HitDspTime;
+        public double HitSongTime;
         public float LaneY;
         public GameObject Root;
         public bool Judged;
@@ -127,6 +127,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     {
         public int version;
         public string songName;
+        public string audioSha256;
         public int sampleRate;
         public long totalSamples;
         public float bpm;
@@ -237,6 +238,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     private const float TapMissInputWindow = 0.58f;
     private const float WheelMissInputWindow = 0.68f;
     private const float MissWindow = 0.42f;
+    private const float EmptyInputMissCooldown = 0.12f;
     private const float HealthStart = 0.45f;
     private const float HealthMissDrain = 0.085f;
     private const float HealthPerfectGain = 0.022f;
@@ -472,6 +474,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     private readonly List<ColorRecoveryTarget> colorRecoveryTargets = new List<ColorRecoveryTarget>();
     private readonly List<ParallaxLayer> parallaxLayers = new List<ParallaxLayer>();
     private readonly Dictionary<string, SongAnalysis> songAnalysisCache = new Dictionary<string, SongAnalysis>();
+    private readonly Queue<string> songAnalysisCacheOrder = new Queue<string>();
     private readonly Dictionary<string, SongTimingOverride> songTimingOverrides = new Dictionary<string, SongTimingOverride>();
     private readonly Dictionary<string, JsonSongNoteChart> jsonNoteCharts = new Dictionary<string, JsonSongNoteChart>();
     private float nextJsonNoteChartPollTime;
@@ -481,6 +484,9 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     private string previewSongAnalysisKey;
     private string previewSongAudioKey;
     private float previewSongLoopStartTime;
+    private AudioClip previewLoadedClip;
+    private readonly float[] previewSpectrum = new float[128];
+    private readonly float[] previewEqualizerLevels = new float[30];
 
     private Transform notesRoot;
     private Transform judgeRing;
@@ -499,6 +505,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     private float cameraShakeStrength = 0.065f;
     private float wheelInputAccumulator;
     private float lastWheelSignalTime = -999f;
+    private float lastEmptyInputMissTime = -999f;
     private bool wheelGestureConsumed;
     private AudioSource musicSource;
     private AudioSource songPreviewSource;
@@ -520,6 +527,11 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     private Vector2 localSongScroll;
     private double songStartDspTime;
     private double audioVisualLatency;
+    private double currentSongPlaybackTime;
+    private double lastObservedSongPlaybackTime;
+    private double lastObservedSongDspTime;
+    private bool songPlaybackStarted;
+    private bool pausedBeforeSongStart;
     private float chartDuration;
     private float generatedBpm = 128f;
     private float generatedChartBeatDuration = 60f / 128f;
@@ -674,7 +686,13 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
     private void Update()
     {
-        PollJsonNoteCharts();
+#if UNITY_EDITOR
+        if (songSelectionVisible)
+        {
+            PollJsonNoteCharts();
+        }
+#endif
+        UpdateSongPlaybackClock();
         ReadInput();
         UpdateSongSelectWorldVisibility();
         if (!resultScreenVisible && resultCharacterRoot != null)
@@ -700,13 +718,68 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         UpdateHeartAndWorldColor();
     }
 
-    private double GetJudgeDspTime()
+    private void UpdateSongPlaybackClock()
     {
-        // The judge/visual clock runs a hair behind the raw dsp clock so notes
-        // reach the ring when the beat is actually heard, not when it enters
-        // the audio pipeline. Positive offset = notes arrive later (use when
-        // the music sounds late compared to the visuals).
-        return AudioSettings.dspTime - manualLatencyOffsetMs * 0.001;
+        if (isGamePaused)
+        {
+            currentSongPlaybackTime = pausedSongElapsed;
+            return;
+        }
+
+        double now = AudioSettings.dspTime;
+        double scheduledTime = now - songStartDspTime;
+        if (currentSongClip == null
+            || musicSource == null
+            || musicSource.clip != currentSongClip)
+        {
+            currentSongPlaybackTime = scheduledTime;
+            return;
+        }
+
+        if (!songPlaybackStarted && now < songStartDspTime)
+        {
+            currentSongPlaybackTime = scheduledTime;
+            return;
+        }
+
+        if (musicSource.isPlaying)
+        {
+            int frequency = Mathf.Max(1, currentSongClip.frequency);
+            currentSongPlaybackTime = Math.Max(0d, musicSource.timeSamples / (double)frequency);
+            lastObservedSongPlaybackTime = currentSongPlaybackTime;
+            lastObservedSongDspTime = now;
+            songPlaybackStarted = true;
+            return;
+        }
+
+        if (!songPlaybackStarted)
+        {
+            // A scheduled source may wait for its decoder after the requested
+            // DSP start. Hold at zero instead of letting visuals run ahead.
+            currentSongPlaybackTime = scheduledTime < 0d ? scheduledTime : 0d;
+            return;
+        }
+
+        double elapsedSinceObservedSample = Math.Max(0d, now - lastObservedSongDspTime);
+        bool reachedClipEnd = lastObservedSongPlaybackTime >= currentSongClip.length - 0.15d
+            || lastObservedSongPlaybackTime + elapsedSinceObservedSample >= currentSongClip.length - 0.05d;
+        currentSongPlaybackTime = reachedClipEnd
+            ? lastObservedSongPlaybackTime + elapsedSinceObservedSample
+            : lastObservedSongPlaybackTime;
+    }
+
+    private double GetRawSongPlaybackTime()
+    {
+        return currentSongPlaybackTime;
+    }
+
+    private double GetJudgeSongTime()
+    {
+        // timeSamples is the authoritative music position. The latency terms
+        // keep the existing speaker/output and player calibration behavior.
+        return currentSongPlaybackTime
+            - audioVisualLatency
+            - manualLatencyOffsetMs * 0.001d;
     }
 
     private void AdjustLatencyOffset(float deltaMs)
@@ -795,6 +868,12 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
         for (int i = 0; i < localSongs.Count; i++)
         {
+            if (localSongs[i].ResourceClip != null
+                && localSongs[i].ResourceClip.loadState != AudioDataLoadState.Unloaded)
+            {
+                localSongs[i].ResourceClip.UnloadAudioData();
+            }
+
             if (localSongs[i].LoadedClip != null)
             {
                 Destroy(localSongs[i].LoadedClip);
@@ -1604,7 +1683,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         GUI.color = previousGuiColor;
     }
 
-    private static void DrawEqualizer(Rect rect, float scale, SongAnalysis analysis, float centerTime)
+    private void DrawEqualizer(Rect rect, float scale, SongAnalysis analysis, float centerTime)
     {
         int bars = 30;
         float gap = 3f * scale;
@@ -1614,6 +1693,11 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
         if (!IsAnalysisUsable(analysis))
         {
+            if (DrawLivePreviewEqualizer(rect, scale, bars, gap, barWidth, centerY))
+            {
+                return;
+            }
+
             DrawFallbackEqualizer(rect, scale, bars, gap, barWidth, centerY);
             return;
         }
@@ -1637,6 +1721,40 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             color = Color.Lerp(color, Color.white, Mathf.Clamp01(onset * 0.22f + highlight * 0.10f));
             DrawRect(bar, color);
         }
+    }
+
+    private bool DrawLivePreviewEqualizer(Rect rect, float scale, int bars, float gap, float barWidth, float centerY)
+    {
+        if (songPreviewSource == null || !songPreviewSource.isPlaying)
+        {
+            return false;
+        }
+
+        songPreviewSource.GetSpectrumData(previewSpectrum, 0, FFTWindow.BlackmanHarris);
+        float smooth = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 14f);
+        for (int i = 0; i < bars; i++)
+        {
+            float normalizedIndex = i / (float)Mathf.Max(1, bars - 1);
+            int firstBin = Mathf.Clamp(
+                Mathf.RoundToInt(Mathf.Pow(normalizedIndex, 1.75f) * (previewSpectrum.Length - 2)),
+                0,
+                previewSpectrum.Length - 2);
+            int lastBin = Mathf.Min(previewSpectrum.Length - 1, firstBin + 3);
+            float peak = 0f;
+            for (int bin = firstBin; bin <= lastBin; bin++)
+            {
+                peak = Mathf.Max(peak, previewSpectrum[bin]);
+            }
+
+            float target = Mathf.Clamp01(0.08f + Mathf.Log10(1f + peak * 1800f) * 0.55f);
+            previewEqualizerLevels[i] = Mathf.Lerp(previewEqualizerLevels[i], target, smooth);
+            float height = Mathf.Max(3f * scale, rect.height * previewEqualizerLevels[i]);
+            Rect bar = new Rect(rect.x + i * (barWidth + gap), centerY - height * 0.5f, barWidth, height);
+            Color color = Color.Lerp(new Color(1f, 0.18f, 0.85f, 0.95f), new Color(0f, 0.95f, 1f, 0.95f), normalizedIndex);
+            DrawRect(bar, color);
+        }
+
+        return true;
     }
 
     private static void DrawFallbackEqualizer(Rect rect, float scale, int bars, float gap, float barWidth, float centerY)
@@ -2052,23 +2170,31 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             return null;
         }
 
+        bool hasJsonChart = GetJsonNoteChart(song.Name) != null;
+        SongAnalysis availableAnalysis = null;
         if (clip != null)
         {
             string analysisKey = GetAnalysisCacheKey(clip);
             if (IsAnalysisUsable(currentSongAnalysis) && currentSongClip == clip)
             {
-                return currentSongAnalysis;
+                availableAnalysis = currentSongAnalysis;
             }
-
-            if (songAnalysisCache.TryGetValue(analysisKey, out SongAnalysis cachedAnalysis))
+            else if (songAnalysisCache.TryGetValue(analysisKey, out SongAnalysis cachedAnalysis))
             {
-                return cachedAnalysis;
+                availableAnalysis = cachedAnalysis;
             }
+        }
+
+        bool audioReady = clip != null && clip.loadState == AudioDataLoadState.Loaded;
+        if (audioReady && (hasJsonChart || IsAnalysisUsable(availableAnalysis)))
+        {
+            previewLoadedClip = clip;
+            return availableAnalysis;
         }
 
         if (previewSongAnalysisRoutine != null && previewSongAnalysisKey == requestKey)
         {
-            return null;
+            return availableAnalysis;
         }
 
         if (previewSongAnalysisRoutine != null)
@@ -2079,7 +2205,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
         previewSongAnalysisKey = requestKey;
         previewSongAnalysisRoutine = StartCoroutine(AnalyzeSelectedSongPreviewRoutine(song, requestKey));
-        return null;
+        return availableAnalysis;
     }
 
     private static string GetPreviewSongRequestKey(LocalSongEntry song, AudioClip clip)
@@ -2136,6 +2262,8 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             }
         }
 
+        previewLoadedClip = clip;
+
         if (clip.loadState != AudioDataLoadState.Loaded)
         {
             clip.LoadAudioData();
@@ -2151,6 +2279,12 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             }
         }
 
+        if (GetJsonNoteChart(song.Name) != null)
+        {
+            FinishPreviewSongAnalysis(requestKey);
+            yield break;
+        }
+
         string analysisKey = GetAnalysisCacheKey(clip);
         if (!songAnalysisCache.ContainsKey(analysisKey))
         {
@@ -2159,7 +2293,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             if (analysis != null)
             {
                 ApplySongTimingOverride(song.Name, analysis, clip.length);
-                songAnalysisCache[analysisKey] = analysis;
+                CacheSongAnalysis(analysisKey, analysis);
             }
         }
 
@@ -2217,7 +2351,10 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
         SongAnalysis analysis = GetSelectedSongPreviewAnalysis();
         clip = song.ResourceClip != null ? song.ResourceClip : song.LoadedClip;
-        if (clip == null || clip.loadState != AudioDataLoadState.Loaded || !IsAnalysisUsable(analysis))
+        bool hasJsonChart = GetJsonNoteChart(song.Name) != null;
+        if (clip == null
+            || clip.loadState != AudioDataLoadState.Loaded
+            || (!hasJsonChart && !IsAnalysisUsable(analysis)))
         {
             return;
         }
@@ -2245,7 +2382,8 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             return;
         }
 
-        StopSongPreview();
+        StopSongPreview(false);
+        previewLoadedClip = clip;
         songPreviewSource.clip = clip;
         songPreviewSource.loop = true;
         songPreviewSource.volume = SongPreviewVolume;
@@ -2263,17 +2401,58 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         previewSongAudioKey = requestKey;
     }
 
-    private void StopSongPreview()
+    private void StopSongPreview(bool releaseAudioData = true)
     {
         previewSongAudioKey = null;
         previewSongLoopStartTime = 0f;
-        if (songPreviewSource == null)
+        if (songPreviewSource != null)
+        {
+            songPreviewSource.Stop();
+            songPreviewSource.clip = null;
+        }
+
+        if (!releaseAudioData)
         {
             return;
         }
 
-        songPreviewSource.Stop();
-        songPreviewSource.clip = null;
+        if (previewSongAnalysisRoutine != null)
+        {
+            StopCoroutine(previewSongAnalysisRoutine);
+            previewSongAnalysisRoutine = null;
+            previewSongAnalysisKey = null;
+        }
+
+        AudioClip clipToRelease = previewLoadedClip;
+        previewLoadedClip = null;
+        if (clipToRelease != null && clipToRelease != currentSongClip)
+        {
+            ReleaseLocalAudioData(clipToRelease);
+        }
+    }
+
+    private void ReleaseLocalAudioData(AudioClip clip)
+    {
+        if (clip == null || clip == currentSongClip || clip == generatedSongClip)
+        {
+            return;
+        }
+
+        for (int i = 0; i < localSongs.Count; i++)
+        {
+            LocalSongEntry song = localSongs[i];
+            if (song != null && song.LoadedClip == clip && song.ResourceClip == null)
+            {
+                Destroy(song.LoadedClip);
+                song.LoadedClip = null;
+                return;
+            }
+        }
+
+        if (clip.loadState != AudioDataLoadState.Unloaded)
+        {
+            clip.UnloadAudioData();
+        }
     }
 
     private static float GetSongPreviewStartTime(AudioClip clip, SongAnalysis analysis)
@@ -3022,12 +3201,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
     private float GetSongElapsedSeconds()
     {
-        if (isGamePaused)
-        {
-            return Mathf.Max(0f, pausedSongElapsed);
-        }
-
-        return Mathf.Max(0f, (float)(AudioSettings.dspTime - songStartDspTime));
+        return Mathf.Max(0f, (float)GetRawSongPlaybackTime());
     }
 
     private void PauseGame()
@@ -3037,12 +3211,21 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             return;
         }
 
-        isGamePaused = true;
+        UpdateSongPlaybackClock();
         pauseStartedDspTime = AudioSettings.dspTime;
-        pausedSongElapsed = Mathf.Max(0f, (float)(pauseStartedDspTime - songStartDspTime));
+        pausedBeforeSongStart = !songPlaybackStarted;
+        pausedSongElapsed = Mathf.Max(0f, (float)GetRawSongPlaybackTime());
+        isGamePaused = true;
         if (musicSource != null)
         {
-            musicSource.Stop();
+            if (pausedBeforeSongStart)
+            {
+                musicSource.Stop();
+            }
+            else
+            {
+                musicSource.Pause();
+            }
         }
 
         if (hitSoundSource != null)
@@ -3065,41 +3248,49 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             return;
         }
 
-        double oldSongStartDspTime = songStartDspTime;
         double now = AudioSettings.dspTime;
-        if (pausedSongElapsed > 0f)
-        {
-            songStartDspTime = now - pausedSongElapsed;
-        }
-        else
+        if (pausedBeforeSongStart)
         {
             songStartDspTime += now - pauseStartedDspTime;
         }
-
-        double hitTimeShift = songStartDspTime - oldSongStartDspTime;
-        for (int i = 0; i < notes.Count; i++)
+        else
         {
-            notes[i].HitDspTime += hitTimeShift;
+            songStartDspTime = now - pausedSongElapsed;
         }
 
         isGamePaused = false;
         pauseStartedDspTime = 0d;
         if (musicSource != null && currentSongClip != null)
         {
-            musicSource.Stop();
-            musicSource.clip = currentSongClip;
-            if (pausedSongElapsed > 0f)
+            if (pausedBeforeSongStart)
             {
-                musicSource.time = Mathf.Min(pausedSongElapsed, Mathf.Max(0f, currentSongClip.length - 0.05f));
-                musicSource.Play();
+                musicSource.clip = currentSongClip;
+                musicSource.timeSamples = 0;
+                musicSource.PlayScheduled(songStartDspTime);
+            }
+            else if (musicSource.clip == currentSongClip)
+            {
+                musicSource.UnPause();
             }
             else
             {
-                musicSource.time = 0f;
-                musicSource.PlayScheduled(songStartDspTime);
+                musicSource.clip = currentSongClip;
+                int resumeSample = Mathf.Clamp(
+                    Mathf.RoundToInt(pausedSongElapsed * currentSongClip.frequency),
+                    0,
+                    Mathf.Max(0, currentSongClip.samples - 1));
+                musicSource.timeSamples = resumeSample;
+                musicSource.Play();
             }
         }
 
+        currentSongPlaybackTime = pausedBeforeSongStart
+            ? Math.Min(0d, now - songStartDspTime)
+            : pausedSongElapsed;
+        lastObservedSongPlaybackTime = pausedSongElapsed;
+        lastObservedSongDspTime = now;
+        songPlaybackStarted = !pausedBeforeSongStart;
+        pausedBeforeSongStart = false;
         pausedSongElapsed = 0f;
         murekaStatus = "Resumed " + generatedSongLabel + ".";
     }
@@ -3109,6 +3300,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         isGamePaused = false;
         pauseStartedDspTime = 0d;
         pausedSongElapsed = 0f;
+        pausedBeforeSongStart = false;
     }
 
     private void ReplayCurrentSongFromPause()
@@ -3474,16 +3666,44 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
     private void TryHit(NoteKind inputKind)
     {
-        // Judge only the closest pending note in this input family, so a
-        // wrong-key press misses the front note instead of consuming a
-        // matching note queued right behind it.
-        Note target = FindClosestSameInputFamilyNote(inputKind);
-        if (target == null)
+        // Never let a later note steal an input from the first pending note in
+        // the same family. Dense HARD charts can place several notes inside
+        // one miss window, so absolute-nearest selection is not chronological.
+        double now = GetJudgeSongTime();
+        Note target = FindFrontSameInputFamilyNote(inputKind);
+        bool resolvedOverdueNote = false;
+        while (target != null && now - target.HitSongTime > MissWindow)
+        {
+            ApplyMiss(target);
+            resolvedOverdueNote = true;
+            if (chartFailed || resultScreenVisible)
+            {
+                return;
+            }
+
+            target = FindFrontSameInputFamilyNote(inputKind);
+        }
+
+        // One physical input must never create two judgements in the same
+        // frame. The overdue note already consumed this press as a MISS.
+        if (resolvedOverdueNote)
         {
             return;
         }
 
-        float delta = (float)Math.Abs(GetJudgeDspTime() - target.HitDspTime);
+        if (target == null)
+        {
+            ApplyEmptyMiss();
+            return;
+        }
+
+        float delta = (float)Math.Abs(now - target.HitSongTime);
+        if (delta > GetMissInputWindow(inputKind))
+        {
+            ApplyEmptyMiss();
+            return;
+        }
+
         if (target.Kind == inputKind && delta <= GetHitWindow(inputKind))
         {
             ApplyHit(target);
@@ -3494,11 +3714,9 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         }
     }
 
-    private Note FindClosestSameInputFamilyNote(NoteKind inputKind)
+    private Note FindFrontSameInputFamilyNote(NoteKind inputKind)
     {
-        Note best = null;
-        float bestDelta = GetMissInputWindow(inputKind);
-        double now = GetJudgeDspTime();
+        Note front = null;
 
         for (int i = 0; i < notes.Count; i++)
         {
@@ -3508,15 +3726,13 @@ public sealed class RhythmGamePrototype : MonoBehaviour
                 continue;
             }
 
-            float delta = (float)Math.Abs(now - note.HitDspTime);
-            if (delta <= bestDelta)
+            if (front == null || note.HitSongTime < front.HitSongTime)
             {
-                best = note;
-                bestDelta = delta;
+                front = note;
             }
         }
 
-        return best;
+        return front;
     }
 
     private static bool UsesSameInputFamily(NoteKind inputKind, NoteKind noteKind)
@@ -3541,7 +3757,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
     private void ApplyHit(Note note)
     {
-        float delta = (float)Math.Abs(GetJudgeDspTime() - note.HitDspTime);
+        float delta = (float)Math.Abs(GetJudgeSongTime() - note.HitSongTime);
         JudgementKind judgement;
         int points;
 
@@ -3592,6 +3808,43 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         PlayCharacterMissReaction();
         FlashJudgement(JudgementKind.Miss);
         ClearNote(note);
+        if (currentHealth <= 0f && !chartFinished && !resultScreenVisible)
+        {
+            FailChart();
+        }
+    }
+
+    private void ApplyEmptyMiss()
+    {
+        if (chartFinished
+            || resultScreenVisible
+            || GetRawSongPlaybackTime() < 0d
+            || Time.unscaledTime - lastEmptyInputMissTime < EmptyInputMissCooldown)
+        {
+            return;
+        }
+
+        bool hasPendingNote = false;
+        for (int i = 0; i < notes.Count; i++)
+        {
+            if (!notes[i].Judged)
+            {
+                hasPendingNote = true;
+                break;
+            }
+        }
+
+        if (!hasPendingNote)
+        {
+            return;
+        }
+
+        lastEmptyInputMissTime = Time.unscaledTime;
+        combo = 0;
+        currentHealth -= HealthMissDrain;
+        RegisterResultJudgement(JudgementKind.Miss);
+        PlayCharacterMissReaction();
+        FlashJudgement(JudgementKind.Miss);
         if (currentHealth <= 0f && !chartFinished && !resultScreenVisible)
         {
             FailChart();
@@ -3728,12 +3981,8 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         }
 
         bool allJudged = true;
-        double now = GetJudgeDspTime();
-        float noteSpeed = selectedDifficulty == RhythmDifficulty.Easy
-            ? EasyNoteSpeed
-            : selectedDifficulty == RhythmDifficulty.Hard
-                ? HardNoteSpeed
-                : NoteSpeed;
+        double now = GetJudgeSongTime();
+        float noteSpeed = GetCurrentNoteSpeed();
 
         for (int i = 0; i < notes.Count; i++)
         {
@@ -3744,13 +3993,13 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             }
 
             allJudged = false;
-            if (autoPlayEnabled && now >= note.HitDspTime)
+            if (autoPlayEnabled && now >= note.HitSongTime)
             {
                 ApplyHit(note);
                 continue;
             }
 
-            float x = HitX + (float)((note.HitDspTime - now) * noteSpeed);
+            float x = HitX + (float)((note.HitSongTime - now) * noteSpeed);
 
             if (note.Root != null)
             {
@@ -3765,13 +4014,13 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
             }
 
-            if (now - note.HitDspTime > MissWindow)
+            if (now - note.HitSongTime > MissWindow)
             {
                 ApplyMiss(note);
             }
         }
 
-        if (allJudged && !chartFinished && now > songStartDspTime + chartDuration + 1.1f)
+        if (allJudged && !chartFinished && GetRawSongPlaybackTime() > chartDuration + 1.1f)
         {
             chartFinished = true;
             ShowResultScoreScene();
@@ -3811,10 +4060,10 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             && !isGamePaused
             && musicSource != null
             && musicSource.isPlaying
-            && IsAnalysisUsable(analysis)
+            && analysis != null
             && analysis.BeatDuration > 0.01f)
         {
-            float songTime = (float)(GetJudgeDspTime() - songStartDspTime - audioVisualLatency);
+            float songTime = (float)GetJudgeSongTime();
             float beatPhase = Mathf.Repeat(songTime - analysis.BeatOffset, analysis.BeatDuration) / analysis.BeatDuration;
             hitLineRenderer.enabled = beatPhase < 0.5f;
             return;
@@ -3956,7 +4205,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     {
         Note target = null;
         float bestDistance = AutoFollowLookAhead;
-        double now = GetJudgeDspTime();
+        double now = GetJudgeSongTime();
 
         for (int i = 0; i < notes.Count; i++)
         {
@@ -3966,7 +4215,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
                 continue;
             }
 
-            float timeUntilHit = (float)(note.HitDspTime - now);
+            float timeUntilHit = (float)(note.HitSongTime - now);
             if (timeUntilHit < -MissWindow || timeUntilHit > AutoFollowLookAhead)
             {
                 continue;
@@ -3981,6 +4230,29 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         }
 
         return target != null ? target.LaneY : LaneY;
+    }
+
+    private float GetCurrentNoteSpeed()
+    {
+        return selectedDifficulty == RhythmDifficulty.Easy
+            ? EasyNoteSpeed
+            : selectedDifficulty == RhythmDifficulty.Hard
+                ? HardNoteSpeed
+                : NoteSpeed;
+    }
+
+    private float CalculateChartLeadIn()
+    {
+        if (chart.Count == 0)
+        {
+            return MusicLeadIn;
+        }
+
+        float travelTime = (SpawnX - HitX) / Mathf.Max(0.01f, GetCurrentNoteSpeed());
+        double firstNoteTime = chart[0].PreciseTime;
+        double calibrationSeconds = audioVisualLatency + manualLatencyOffsetMs * 0.001d;
+        double requiredLeadIn = travelTime + 0.15d - firstNoteTime - calibrationSeconds;
+        return Mathf.Max(MusicLeadIn, (float)requiredLeadIn);
     }
 
     private void RestartChart()
@@ -4002,6 +4274,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         wheelInputAccumulator = 0f;
         wheelGestureConsumed = false;
         lastWheelSignalTime = -999f;
+        lastEmptyInputMissTime = -999f;
         score = 0;
         combo = 0;
         currentHealth = HealthStart;
@@ -4019,7 +4292,12 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         }
 
         gameplayIntroStartTime = Time.unscaledTime;
-        songStartDspTime = AudioSettings.dspTime + MusicLeadIn;
+        float chartLeadIn = CalculateChartLeadIn();
+        songStartDspTime = AudioSettings.dspTime + chartLeadIn;
+        currentSongPlaybackTime = -chartLeadIn;
+        lastObservedSongPlaybackTime = 0d;
+        lastObservedSongDspTime = AudioSettings.dspTime;
+        songPlaybackStarted = false;
         chartDuration = Mathf.Max(generatedSongLength, (float)chart[chart.Count - 1].PreciseTime);
         chartFinished = false;
         resultScreenVisible = false;
@@ -4031,7 +4309,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             CreateNote(
                 spec.Kind,
                 spec.LaneIndex,
-                songStartDspTime + spec.PreciseTime + audioVisualLatency,
+                spec.PreciseTime,
                 showInputGuide);
             if (showInputGuide)
             {
@@ -4044,7 +4322,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         judgementVisibleUntil = 0f;
     }
 
-    private void CreateNote(NoteKind kind, int laneIndex, double hitDspTime, bool showInputGuide)
+    private void CreateNote(NoteKind kind, int laneIndex, double hitSongTime, bool showInputGuide)
     {
         float laneY = GetNoteY(kind, laneIndex);
         GameObject root = new GameObject(kind.ToString());
@@ -4085,7 +4363,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         notes.Add(new Note
         {
             Kind = kind,
-            HitDspTime = hitDspTime,
+            HitSongTime = hitSongTime,
             LaneY = laneY,
             Root = root,
             Judged = false,
@@ -5721,9 +5999,10 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             if (sampleDifference > 2)
             {
                 Debug.LogWarning(string.Format(
-                    "[JSON Chart] {0} imported length differs by {1} sample(s); note samples were rate-converted to the runtime clip.",
+                    "[JSON Chart] {0} imported length differs by {1} sample(s); rejecting the stale chart.",
                     songName,
                     sampleDifference));
+                return false;
             }
         }
 
@@ -5733,6 +6012,11 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         {
             generatedBpm = jsonChart.bpm;
             generatedChartBeatDuration = 60f / generatedBpm;
+        }
+
+        if (currentSongAnalysis == null)
+        {
+            currentSongAnalysis = new SongAnalysis();
         }
 
         ApplyJsonTimingToAnalysis(jsonChart, currentSongAnalysis, runtimeSampleRate);
@@ -6214,7 +6498,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             }
         }
 
-        ClearCurrentSong();
+        ClearCurrentSong(clip);
         if (clip.loadState != AudioDataLoadState.Loaded)
         {
             murekaStatus = "Preparing audio data: " + song.Name;
@@ -6233,23 +6517,6 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             }
         }
 
-        SongAnalysis analysis = null;
-        string analysisKey = GetAnalysisCacheKey(clip);
-        if (!songAnalysisCache.TryGetValue(analysisKey, out analysis))
-        {
-            murekaStatus = "Analyzing waveform, BPM and beats: " + song.Name;
-            yield return AnalyzeSongRoutine(clip, value => analysis = value);
-            if (analysis != null)
-            {
-                ApplySongTimingOverride(song.Name, analysis, clip.length);
-                songAnalysisCache[analysisKey] = analysis;
-            }
-        }
-        else
-        {
-            ApplySongTimingOverride(song.Name, analysis, clip.length);
-        }
-
         currentSongClip = clip;
         selectedLocalSongIndex = index;
         generatedSongSeed = CreateStableSeed(song.Name);
@@ -6257,19 +6524,40 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         generatedSongProvider = "LOCAL";
         generatedSongWarning = string.Empty;
         generatedSongLength = Mathf.Max(4f, clip.length);
-        currentSongAnalysis = analysis;
+        currentSongAnalysis = null;
 
         bool loadedJsonChart = TryBuildChartFromJson(song.Name, clip);
-        if (!loadedJsonChart && analysis != null)
+        SongAnalysis analysis = currentSongAnalysis;
+        if (!loadedJsonChart)
         {
-            generatedBpm = analysis.Bpm;
-            BuildChartFromAnalysis(analysis, CreateChartRandom());
-        }
-        else if (!loadedJsonChart)
-        {
-            generatedBpm = 128f;
-            BuildChartForMurekaSong(CreateChartRandom());
-            generatedSongWarning = "Beat analysis failed; using 128 BPM fallback.";
+            string analysisKey = GetAnalysisCacheKey(clip);
+            if (!songAnalysisCache.TryGetValue(analysisKey, out analysis))
+            {
+                murekaStatus = "Analyzing waveform, BPM and beats: " + song.Name;
+                yield return AnalyzeSongRoutine(clip, value => analysis = value);
+                if (analysis != null)
+                {
+                    ApplySongTimingOverride(song.Name, analysis, clip.length);
+                    CacheSongAnalysis(analysisKey, analysis);
+                }
+            }
+            else
+            {
+                ApplySongTimingOverride(song.Name, analysis, clip.length);
+            }
+
+            currentSongAnalysis = analysis;
+            if (analysis != null)
+            {
+                generatedBpm = analysis.Bpm;
+                BuildChartFromAnalysis(analysis, CreateChartRandom());
+            }
+            else
+            {
+                generatedBpm = 128f;
+                BuildChartForMurekaSong(CreateChartRandom());
+                generatedSongWarning = "Beat analysis failed; using 128 BPM fallback.";
+            }
         }
 
         yield return WaitForMinimumLoadingScreen();
@@ -6345,7 +6633,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         {
             // JSON contains a separate chart for every difficulty.
         }
-        else if (currentSongAnalysis != null)
+        else if (IsAnalysisUsable(currentSongAnalysis))
         {
             BuildChartFromAnalysis(currentSongAnalysis, CreateChartRandom());
         }
@@ -6511,10 +6799,11 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         isRequestingMurekaSong = false;
     }
 
-    private void ClearCurrentSong()
+    private void ClearCurrentSong(AudioClip clipToKeep = null)
     {
         ResetPauseState();
         StopSongPreview();
+        AudioClip previousClip = currentSongClip;
         if (musicSource != null)
         {
             musicSource.Stop();
@@ -6522,6 +6811,15 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         }
 
         currentSongClip = null;
+        currentSongPlaybackTime = 0d;
+        lastObservedSongPlaybackTime = 0d;
+        lastObservedSongDspTime = 0d;
+        songPlaybackStarted = false;
+        if (previousClip != null && previousClip != clipToKeep)
+        {
+            ReleaseLocalAudioData(previousClip);
+        }
+
         currentSongAnalysis = null;
         currentChartUsesJson = false;
         selectedLocalSongIndex = -1;
@@ -6751,6 +7049,29 @@ public sealed class RhythmGamePrototype : MonoBehaviour
     private static string GetAnalysisCacheKey(AudioClip clip)
     {
         return clip.name + "|" + clip.samples + "|" + clip.frequency + "|" + clip.channels;
+    }
+
+    private void CacheSongAnalysis(string key, SongAnalysis analysis)
+    {
+        if (string.IsNullOrEmpty(key) || analysis == null)
+        {
+            return;
+        }
+
+        if (!songAnalysisCache.ContainsKey(key))
+        {
+            songAnalysisCacheOrder.Enqueue(key);
+        }
+
+        songAnalysisCache[key] = analysis;
+        while (songAnalysisCacheOrder.Count > 2)
+        {
+            string oldestKey = songAnalysisCacheOrder.Dequeue();
+            if (!string.Equals(oldestKey, key, StringComparison.Ordinal))
+            {
+                songAnalysisCache.Remove(oldestKey);
+            }
+        }
     }
 
     private IEnumerator AnalyzeSongRoutine(AudioClip clip, Action<SongAnalysis> onDone)
