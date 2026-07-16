@@ -28,7 +28,8 @@ AUDIBLE_END_RELATIVE_DB = -40.0
 AUDIBLE_END_WINDOW_SECONDS = 0.05
 ENDING_GUARD_SECONDS = 0.12
 HIGH_BPM_THRESHOLD = 149.5
-GENERATOR_VERSION = "bpm_eq_bps_loudness_snowflake_pattern_v8"
+GENERATOR_VERSION = "bpm_eq_bps_loudness_snowflake_pattern_v9_color"
+COLOR_PATTERN_VERSION = "multi_motif_anti_repeat_v1"
 
 ORDERED_PIPELINE_SETTINGS = {
     "EASY": {
@@ -93,7 +94,7 @@ ORDERED_PIPELINE_SETTINGS = {
         "quiet_loudness": 0.12,
         "loud_loudness": 0.66,
         "quiet_remove_count": 0,
-        "color_max_run_length": 2,
+        "color_max_run_length": 3,
         "half_trigger_minimum": 1.0,
         "maximum_half_beats_per_highlight_bar": 3,
         "highlight_target_bonus": 2,
@@ -187,7 +188,7 @@ ONBEAT_DIFFICULTY_SETTINGS = {
     },
     "HARD": {
         "density": 1.00,
-        "color_max_run_length": 2,
+        "color_max_run_length": 3,
         "wheel_window_seconds": 9.0,
         "wheel_min_gap_seconds": 7.0,
         "wheel_minimum_strength": 0.08,
@@ -200,6 +201,8 @@ ONBEAT_COLOR_PATTERN_SEEDS = {
         (True, True, False, False, True, True, False, False),
         (True, True, True, False, False, True, False, False),
         (True, True, False, True, True, False, False, False),
+        (True, True, True, False, True, False, False, True, False),
+        (True, True, True, True, False, True, False, False, True, False),
     ),
     "NORMAL": (
         (True, True, False, True, False, False, True, False),
@@ -208,16 +211,28 @@ ONBEAT_COLOR_PATTERN_SEEDS = {
         (True, False, True, True, False, True, False, False),
         (True, True, False, True, True, False, False, True),
         (True, False, True, False, False, True, True, False),
+        (True, True, True, False, True, False, False, True, False),
+        (True, False, True, True, False, False, False, True, False, True),
+        (True, True, False, False, True, False, True, True, False),
+        (True, False, False, False, True, True, False, True, False, True, True),
     ),
     "HARD": (
-        (True, False, True, True, False, True, False, False, True, False),
-        (False, True, False, False, True, False, True, True, False, True),
-        (True, True, False, True, False, False, True, False, True, False),
-        (False, False, True, False, True, True, False, True, False, True),
-        (True, False, True, False, False, True, False, True, True, False),
-        (True, True, False, True, False, True, False, False, True, False),
-        (True, False, False, True, False, True, True, False, True, False),
-        (True, False, True, True, False, False, True, False, True, False),
+        (True, False, True, True, False, True, False),
+        (True, True, False, True, False, False, True, False),
+        (True, False, False, True, True, True, False, True, False),
+        (True, True, True, False, True, False, False, True, False, True),
+        (True, False, True, False, False, False, True, True, False, True, False),
+        (True, True, False, False, True, False, True, True, True, False, True, False, False),
+        (True, False, False, True, False, True, True, False, False),
+        (True, True, False, True, True, False, False, False, True, False, True),
+        (True, False, True, True, True, False, True, False, False, True),
+        (True, True, False, False, False, True, False, True, True, False, True, False),
+        (True, False, False, False, True, False, True, True, False, True, True),
+        (True, True, True, False, False, True, False, True, False),
+        (True, False, True, False, True, True, False, False, False, True, False),
+        (True, True, False, True, False, False, False, True, True, False),
+        (True, False, False, True, True, False, True, False, True, True, False, False, True),
+        (True, True, False, False, True, True, True, False, True, False, False),
     ),
 }
 
@@ -328,6 +343,198 @@ ONBEAT_COLOR_PATTERN_BANKS = {
     difficulty: expand_color_pattern_seeds(seeds)
     for difficulty, seeds in ONBEAT_COLOR_PATTERN_SEEDS.items()
 }
+
+COLOR_PATTERN_SETTINGS = {
+    "EASY": {
+        "maximum_run": 4,
+        "maximum_alternating_run": 8,
+        "chunk_lengths": (10, 12, 14, 16),
+        "motif_mutation_chance": 0.08,
+        "note_mutation_chance": 0.04,
+        "balance_window": 20,
+    },
+    "NORMAL": {
+        "maximum_run": 3,
+        "maximum_alternating_run": 6,
+        "chunk_lengths": (7, 9, 11, 13),
+        "motif_mutation_chance": 0.18,
+        "note_mutation_chance": 0.09,
+        "balance_window": 16,
+    },
+    "HARD": {
+        "maximum_run": 3,
+        "maximum_alternating_run": 5,
+        "chunk_lengths": (5, 7, 8, 9, 11, 13),
+        "motif_mutation_chance": 0.32,
+        "note_mutation_chance": 0.16,
+        "balance_window": 14,
+    },
+}
+
+
+def note_color_pattern_seed(notes, difficulty):
+    digest = hashlib.sha256()
+    digest.update((COLOR_PATTERN_VERSION + ":" + difficulty).encode("ascii"))
+    for note in notes:
+        digest.update(str(int(note["hitSample"])).encode("ascii"))
+        digest.update(b"W" if "Wheel" in note.get("kind", "") else b"T")
+        digest.update(b";")
+    return int.from_bytes(digest.digest()[:8], "big") & 0x7FFFFFFFFFFFFFFF
+
+
+def trailing_color_run(colors, choice):
+    run = 1
+    for color in reversed(colors):
+        if color != choice:
+            break
+        run += 1
+    return run
+
+
+def trailing_alternating_run(colors, choice):
+    trial = colors + [choice]
+    run = 1
+    for index in range(len(trial) - 1, 0, -1):
+        if trial[index] == trial[index - 1]:
+            break
+        run += 1
+    return run
+
+
+def immediate_color_repeat_penalty(colors, choice):
+    trial = colors + [choice]
+    penalty = 0.0
+    maximum = min(8, len(trial) // 2)
+    for size in range(3, maximum + 1):
+        if trial[-size:] == trial[-2 * size:-size]:
+            penalty += 2.2 + (9 - size) * 0.28
+    return penalty
+
+
+def apply_complex_color_pattern(notes, difficulty):
+    if not notes:
+        return {
+            "seed": 0,
+            "bankSize": 0,
+            "uniqueEightPatternCount": 0,
+            "repeatedFourBlockCount": 0,
+            "switchPercent": 0.0,
+            "maximumRun": 0,
+        }
+
+    settings = COLOR_PATTERN_SETTINGS[difficulty]
+    pattern_bank = ONBEAT_COLOR_PATTERN_BANKS[difficulty]
+    seed = note_color_pattern_seed(notes, difficulty)
+    rng = random.Random(seed)
+    gaps = [
+        int(second["hitSample"]) - int(first["hitSample"])
+        for first, second in zip(notes, notes[1:])
+    ]
+    median_gap = float(np.median(gaps)) if gaps else 1.0
+    recent_motifs = []
+    motif = ()
+    motif_position = 0
+    chunk_remaining = 0
+    colors = []
+
+    def choose_motif():
+        chosen = None
+        for _ in range(24):
+            candidate = list(pattern_bank[rng.randrange(len(pattern_bank))])
+            if rng.random() < settings["motif_mutation_chance"]:
+                mutation_index = rng.randrange(len(candidate))
+                candidate[mutation_index] = not candidate[mutation_index]
+            key = tuple(candidate)
+            chosen = key
+            if key not in recent_motifs:
+                break
+        recent_motifs.append(chosen)
+        del recent_motifs[:-8]
+        return chosen
+
+    for index, note in enumerate(notes):
+        gap = gaps[index - 1] if index > 0 else median_gap
+        starts_after_phrase_gap = index > 0 and gap > median_gap * 2.2
+        if chunk_remaining <= 0 or starts_after_phrase_gap:
+            motif = choose_motif()
+            motif_position = rng.randrange(len(motif))
+            chunk_remaining = rng.choice(settings["chunk_lengths"])
+
+        base = motif[motif_position % len(motif)]
+        dense_transition = index > 0 and gap < median_gap * 0.72
+        mutation_chance = settings["note_mutation_chance"] + (
+            0.06 if dense_transition else 0.0
+        )
+        if rng.random() < mutation_chance:
+            base = not base
+
+        jitter = {False: rng.random() * 0.7, True: rng.random() * 0.7}
+        scores = {}
+        for choice in (False, True):
+            score = (1.55 if choice == base else 0.0) + jitter[choice]
+            same_run = trailing_color_run(colors, choice)
+            if same_run > settings["maximum_run"]:
+                score -= 1000.0
+            elif same_run == settings["maximum_run"]:
+                score -= 0.45
+
+            alternating_run = trailing_alternating_run(colors, choice)
+            if alternating_run > settings["maximum_alternating_run"]:
+                score -= 7.0 * (
+                    alternating_run - settings["maximum_alternating_run"]
+                )
+
+            score -= immediate_color_repeat_penalty(colors, choice)
+            balance_window = settings["balance_window"]
+            window = colors[-(balance_window - 1):] + [choice]
+            score -= abs(sum(window) / len(window) - 0.5) * 3.2
+            if "Wheel" in note.get("kind", "") and colors and choice != colors[-1]:
+                score += 0.18
+            scores[choice] = score
+
+        chosen_color = max(
+            (False, True),
+            key=lambda choice: (scores[choice], rng.random()),
+        )
+        colors.append(chosen_color)
+        motif_position += 1
+        chunk_remaining -= 1
+
+    for note, good in zip(notes, colors):
+        if "Wheel" in note.get("kind", ""):
+            note["kind"] = "GoodWheelUp" if good else "BadWheelDown"
+        else:
+            note["kind"] = "GoodTap" if good else "BadTap"
+
+    eight_patterns = {
+        tuple(colors[index:index + 8])
+        for index in range(max(0, len(colors) - 7))
+    }
+    repeated_four_blocks = sum(
+        colors[index:index + 4] == colors[index + 4:index + 8]
+        for index in range(max(0, len(colors) - 7))
+    )
+    maximum_run = max(
+        (
+            trailing_color_run(colors[:index], color)
+            for index, color in enumerate(colors)
+        ),
+        default=0,
+    )
+    switch_count = sum(
+        first != second for first, second in zip(colors, colors[1:])
+    )
+    return {
+        "seed": seed,
+        "bankSize": len(pattern_bank),
+        "uniqueEightPatternCount": len(eight_patterns),
+        "repeatedFourBlockCount": repeated_four_blocks,
+        "switchPercent": round(
+            switch_count / max(1, len(colors) - 1) * 100.0,
+            3,
+        ),
+        "maximumRun": maximum_run,
+    }
 
 
 def normalize_envelope(values, percentile):
@@ -2761,7 +2968,7 @@ def apply_snowflake_pattern_grammar(
     }
 
 
-def build_pipeline_notes(selected, settings, wheel_samples):
+def build_pipeline_notes(selected, settings, wheel_samples, difficulty):
     selected = sorted(selected, key=lambda candidate: candidate["hitSample"])
     wheel_samples = {
         sample for sample in wheel_samples
@@ -2769,38 +2976,20 @@ def build_pipeline_notes(selected, settings, wheel_samples):
     }
     if selected:
         wheel_samples.discard(selected[-1]["hitSample"])
-    maximum_run = settings["color_max_run_length"]
-    previous_good = None
-    run_length = 0
     notes = []
-    for index, candidate in enumerate(selected):
-        band_energy = candidate["eqBandEnergy"]
-        band_flux = candidate["eqBandFlux"]
-        low_value = band_flux[0] * 0.72 + band_energy[0] * 0.28
-        high_value = band_flux[2] * 0.72 + band_energy[2] * 0.28
-        if abs(low_value - high_value) < 0.055:
-            good = (candidate["beatIndex"] + candidate["subdivision"] + index) % 2 == 0
-        else:
-            good = low_value >= high_value
-        if good == previous_good and run_length >= maximum_run:
-            good = not good
-        run_length = run_length + 1 if good == previous_good else 1
-        previous_good = good
+    for candidate in selected:
         is_wheel = candidate["hitSample"] in wheel_samples
-        if is_wheel:
-            kind = "GoodWheelUp" if good else "BadWheelDown"
-        else:
-            kind = "GoodTap" if good else "BadTap"
         notes.append({
             "hitSample": int(candidate["hitSample"]),
-            "kind": kind,
+            "kind": "GoodWheelUp" if is_wheel else "GoodTap",
             "laneIndex": 1,
         })
     if notes and "Wheel" in notes[-1]["kind"]:
         notes[-1]["kind"] = (
             "GoodTap" if notes[-1]["kind"].startswith("Good") else "BadTap"
         )
-    return notes, len(wheel_samples)
+    color_stats = apply_complex_color_pattern(notes, difficulty)
+    return notes, len(wheel_samples), color_stats
 
 
 def select_ordered_pipeline_chart(
@@ -3291,10 +3480,11 @@ def select_ordered_pipeline_chart(
             difficulty_pattern_profile,
             settings.get("preserve_main_beats_around_wheels", False),
         )
-    notes, wheel_count = build_pipeline_notes(
+    notes, wheel_count, color_stats = build_pipeline_notes(
         selected,
         settings,
         wheel_samples,
+        difficulty,
     )
     burst_note_count = sum(
         candidate["subdivision"] == 2 for candidate in selected
@@ -3322,8 +3512,14 @@ def select_ordered_pipeline_chart(
         "activeBeatCount": len(main_candidates),
         "halfBeatAllowed": settings["allows_half_beats"],
         "noteSpeedWorldUnitsPerSecond": settings["note_speed"],
-        "colorRunLength": settings["color_max_run_length"],
-        "colorPattern": "equalizer_dominant_band",
+        "colorRunLength": color_stats["maximumRun"],
+        "colorPattern": "multi_motif_anti_repeat",
+        "colorPatternVersion": COLOR_PATTERN_VERSION,
+        "colorPatternSeed": color_stats["seed"],
+        "colorPatternBankSize": color_stats["bankSize"],
+        "colorUniqueEightPatternCount": color_stats["uniqueEightPatternCount"],
+        "colorRepeatedFourBlockCount": color_stats["repeatedFourBlockCount"],
+        "colorSwitchPercent": color_stats["switchPercent"],
         "burstNoteCount": burst_note_count,
         "quarterBurstNoteCount": 0,
         "halfBeatSelectionPolicy": (
@@ -4123,7 +4319,7 @@ def generate_all(project, resume=False):
             "halfBeatPolicy": "EASY disables half-beats; NORMAL uses highlight and rise triggers; HARD also allows one audio-supported groove half-beat in steady bars and relief after two consecutive main-only bars",
             "longNotePolicy": "no fixed time quota or minimum frequency; strong audio-ranked main beats become long notes, HARD preserves surrounding main beats, and only overlapping half-beats are cleared",
             "equalizerInputPolicy": "reuse the existing low-pulse, broad-transient, and loudness envelopes without a separate frequency-band scan",
-            "colorPatternPolicy": "tap color follows the low-pulse versus broad-transient balance with a difficulty-specific maximum run length",
+            "colorPatternPolicy": "note colors use deterministic difficulty-specific multi-motif patterns with varied lengths, phrase-gap reseeding, balance control, and anti-repeat constraints",
             "clusterPolicy": "no generic tap gap; HARD long-note clearances never remove main beats and clear only overlapping half-beats",
             "endingPolicy": (
                 f"notes stop at least {ENDING_GUARD_SECONDS * 1000:.0f} ms "

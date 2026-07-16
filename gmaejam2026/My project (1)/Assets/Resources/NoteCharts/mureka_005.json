@@ -21,7 +21,7 @@
   "halfBeatPolicy": "EASY disables half-beats; NORMAL uses highlight and rise triggers; HARD also allows one audio-supported groove half-beat in steady bars and relief after two consecutive main-only bars",
   "longNotePolicy": "no fixed time quota or minimum frequency; strong audio-ranked main beats become long notes, HARD preserves surrounding main beats, and only overlapping half-beats are cleared",
   "equalizerInputPolicy": "reuse the existing low-pulse, broad-transient, and loudness envelopes without a separate frequency-band scan",
-  "colorPatternPolicy": "tap color follows the low-pulse versus broad-transient balance with a difficulty-specific maximum run length",
+  "colorPatternPolicy": "note colors use deterministic difficulty-specific multi-motif patterns with varied lengths, phrase-gap reseeding, balance control, and anti-repeat constraints",
   "clusterPolicy": "no generic tap gap; HARD long-note clearances never remove main beats and clear only overlapping half-beats",
   "endingPolicy": "notes stop at least 120 ms before the measured audible ending",
   "beatGridMode": "adaptive_bar_anchors",
@@ -2078,7 +2078,7 @@
       "halfBeatAllowed": false,
       "noteSpeedWorldUnitsPerSecond": 5.1,
       "colorRunLength": 4,
-      "colorPattern": "equalizer_dominant_band",
+      "colorPattern": "multi_motif_anti_repeat",
       "burstNoteCount": 0,
       "quarterBurstNoteCount": 0,
       "halfBeatSelectionPolicy": "highlight_or_equalizer_rise_or_loudness_rise_or_bps_rise_only",
@@ -2177,22 +2177,22 @@
       "notes": [
         {
           "hitSample": 56444,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 98781,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 162287,
+          "hitSample": 98781,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 162287,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 183456,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2217,27 +2217,27 @@
         },
         {
           "hitSample": 289299,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 310467,
-          "kind": "GoodWheelUp",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 374357,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 395654,
           "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
+          "hitSample": 374357,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 395654,
+          "kind": "GoodWheelUp",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 459160,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2247,22 +2247,22 @@
         },
         {
           "hitSample": 501417,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 522506,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 522506,
+          "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 543595,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
           "hitSample": 607020,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2287,7 +2287,7 @@
         },
         {
           "hitSample": 713104,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2307,7 +2307,7 @@
         },
         {
           "hitSample": 819091,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2317,7 +2317,7 @@
         },
         {
           "hitSample": 861428,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2327,7 +2327,7 @@
         },
         {
           "hitSample": 903765,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2342,7 +2342,7 @@
         },
         {
           "hitSample": 967079,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2362,12 +2362,12 @@
         },
         {
           "hitSample": 1072859,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1094027,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2377,7 +2377,7 @@
         },
         {
           "hitSample": 1157533,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2392,12 +2392,12 @@
         },
         {
           "hitSample": 1242208,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1284545,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2407,7 +2407,7 @@
         },
         {
           "hitSample": 1369220,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2417,7 +2417,7 @@
         },
         {
           "hitSample": 1453798,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2427,7 +2427,7 @@
         },
         {
           "hitSample": 1538377,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2442,7 +2442,7 @@
         },
         {
           "hitSample": 1623051,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2452,17 +2452,17 @@
         },
         {
           "hitSample": 1707726,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1728895,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1750063,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2477,7 +2477,7 @@
         },
         {
           "hitSample": 1898708,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2487,17 +2487,17 @@
         },
         {
           "hitSample": 1941045,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1962166,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1983286,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
@@ -2537,7 +2537,7 @@
         },
         {
           "hitSample": 2237214,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2552,7 +2552,7 @@
         },
         {
           "hitSample": 2321825,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2562,17 +2562,17 @@
         },
         {
           "hitSample": 2364050,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2385123,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2406195,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2592,22 +2592,22 @@
         },
         {
           "hitSample": 2490774,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 2511943,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 2554280,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 2575448,
+          "hitSample": 2511943,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 2554280,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 2575448,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2622,7 +2622,7 @@
         },
         {
           "hitSample": 2638986,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2632,12 +2632,12 @@
         },
         {
           "hitSample": 2681356,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2723693,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2657,7 +2657,7 @@
         },
         {
           "hitSample": 2808368,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2672,42 +2672,42 @@
         },
         {
           "hitSample": 2871857,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2893010,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2935315,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2977653,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2998821,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3019990,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3041287,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3062583,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2722,12 +2722,12 @@
         },
         {
           "hitSample": 3126345,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3147514,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2747,7 +2747,7 @@
         },
         {
           "hitSample": 3232220,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2762,17 +2762,17 @@
         },
         {
           "hitSample": 3295726,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3316863,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3338000,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2782,22 +2782,22 @@
         },
         {
           "hitSample": 3380305,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3401474,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3422642,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3443811,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2822,7 +2822,7 @@
         },
         {
           "hitSample": 3549590,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2832,7 +2832,7 @@
         },
         {
           "hitSample": 3613096,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2852,7 +2852,7 @@
         },
         {
           "hitSample": 3739564,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2867,12 +2867,12 @@
         },
         {
           "hitSample": 3866544,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3908881,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2882,7 +2882,7 @@
         },
         {
           "hitSample": 3972387,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2892,22 +2892,22 @@
         },
         {
           "hitSample": 4014724,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 4035893,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 4057078,
+          "hitSample": 4035893,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 4057078,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 4078262,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2917,7 +2917,7 @@
         },
         {
           "hitSample": 4163001,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2932,7 +2932,7 @@
         },
         {
           "hitSample": 4290109,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2947,12 +2947,12 @@
         },
         {
           "hitSample": 4353615,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4374783,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -2962,7 +2962,7 @@
         },
         {
           "hitSample": 4417281,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -2977,22 +2977,22 @@
         },
         {
           "hitSample": 4480963,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 4502147,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 4523332,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 4544516,
+          "hitSample": 4502147,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 4523332,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 4544516,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3002,7 +3002,7 @@
         },
         {
           "hitSample": 4586854,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3017,7 +3017,7 @@
         },
         {
           "hitSample": 4692649,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3042,7 +3042,7 @@
         },
         {
           "hitSample": 4840685,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3052,7 +3052,7 @@
         },
         {
           "hitSample": 4882959,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3062,7 +3062,7 @@
         },
         {
           "hitSample": 4967505,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3077,7 +3077,7 @@
         },
         {
           "hitSample": 5052180,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3087,32 +3087,32 @@
         },
         {
           "hitSample": 5094517,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5136854,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5158103,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5179352,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5221849,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5243018,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3132,7 +3132,7 @@
         },
         {
           "hitSample": 5327692,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3157,7 +3157,7 @@
         },
         {
           "hitSample": 5475937,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3172,7 +3172,7 @@
         },
         {
           "hitSample": 5560739,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3187,12 +3187,12 @@
         },
         {
           "hitSample": 5666631,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5687783,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3207,12 +3207,12 @@
         },
         {
           "hitSample": 5814571,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5856748,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3222,12 +3222,12 @@
         },
         {
           "hitSample": 5898926,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5941103,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3237,7 +3237,7 @@
         },
         {
           "hitSample": 6025618,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3247,17 +3247,17 @@
         },
         {
           "hitSample": 6089092,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6110228,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6152501,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3272,12 +3272,12 @@
         },
         {
           "hitSample": 6237112,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6258281,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3297,12 +3297,12 @@
         },
         {
           "hitSample": 6364124,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6406461,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3322,7 +3322,7 @@
         },
         {
           "hitSample": 6512576,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3337,12 +3337,12 @@
         },
         {
           "hitSample": 6618564,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6639780,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3352,7 +3352,7 @@
         },
         {
           "hitSample": 6682294,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3362,7 +3362,7 @@
         },
         {
           "hitSample": 6746184,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3372,7 +3372,7 @@
         },
         {
           "hitSample": 6788553,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3422,7 +3422,7 @@
         },
         {
           "hitSample": 7084818,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3432,12 +3432,12 @@
         },
         {
           "hitSample": 7127155,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7169492,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3452,17 +3452,17 @@
         },
         {
           "hitSample": 7275368,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7296568,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7338970,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3472,12 +3472,12 @@
         },
         {
           "hitSample": 7381307,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7423644,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3497,7 +3497,7 @@
         },
         {
           "hitSample": 7508255,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3507,7 +3507,7 @@
         },
         {
           "hitSample": 7592865,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3517,22 +3517,22 @@
         },
         {
           "hitSample": 7698757,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7719909,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7741062,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7762214,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3542,7 +3542,7 @@
         },
         {
           "hitSample": 7825912,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3552,12 +3552,12 @@
         },
         {
           "hitSample": 7868234,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7889322,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3572,7 +3572,7 @@
         },
         {
           "hitSample": 7973837,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3587,7 +3587,7 @@
         },
         {
           "hitSample": 8058352,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3602,17 +3602,17 @@
         },
         {
           "hitSample": 8185203,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8206372,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8227541,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3632,20 +3632,26 @@
         },
         {
           "hitSample": 8312215,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8333384,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8354553,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         }
-      ]
+      ],
+      "colorPatternVersion": "multi_motif_anti_repeat_v1",
+      "colorPatternSeed": 583590632045370886,
+      "colorPatternBankSize": 74,
+      "colorUniqueEightPatternCount": 120,
+      "colorRepeatedFourBlockCount": 2,
+      "colorSwitchPercent": 50.853
     },
     {
       "difficulty": "NORMAL",
@@ -3654,7 +3660,7 @@
       "halfBeatAllowed": true,
       "noteSpeedWorldUnitsPerSecond": 5.66,
       "colorRunLength": 3,
-      "colorPattern": "equalizer_dominant_band",
+      "colorPattern": "multi_motif_anti_repeat",
       "burstNoteCount": 67,
       "quarterBurstNoteCount": 0,
       "halfBeatSelectionPolicy": "highlight_or_equalizer_rise_or_loudness_rise_or_bps_rise_only",
@@ -3758,7 +3764,7 @@
         },
         {
           "hitSample": 77612,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3773,7 +3779,7 @@
         },
         {
           "hitSample": 162287,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3783,7 +3789,7 @@
         },
         {
           "hitSample": 204624,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3798,27 +3804,27 @@
         },
         {
           "hitSample": 278714,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 289299,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 310467,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
           "hitSample": 353061,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 374357,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3828,12 +3834,12 @@
         },
         {
           "hitSample": 437991,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 459160,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
@@ -3848,17 +3854,17 @@
         },
         {
           "hitSample": 522506,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 543595,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
           "hitSample": 585852,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3868,12 +3874,12 @@
         },
         {
           "hitSample": 617605,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 628189,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3883,12 +3889,12 @@
         },
         {
           "hitSample": 691855,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 713104,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3903,22 +3909,22 @@
         },
         {
           "hitSample": 755537,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 776722,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 797906,
+          "hitSample": 776722,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 797906,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 819091,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3928,7 +3934,7 @@
         },
         {
           "hitSample": 840260,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -3943,7 +3949,7 @@
         },
         {
           "hitSample": 882597,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3958,7 +3964,7 @@
         },
         {
           "hitSample": 967079,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -3973,37 +3979,37 @@
         },
         {
           "hitSample": 1009353,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1030521,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1051690,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1072859,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1094027,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 1115196,
+          "hitSample": 1051690,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 1072859,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 1094027,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 1115196,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 1136365,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4013,7 +4019,7 @@
         },
         {
           "hitSample": 1178702,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4023,12 +4029,12 @@
         },
         {
           "hitSample": 1221039,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1242208,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4048,22 +4054,22 @@
         },
         {
           "hitSample": 1326882,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1348051,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 1369220,
+          "hitSample": 1348051,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 1369220,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 1390388,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4073,32 +4079,32 @@
         },
         {
           "hitSample": 1422117,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1432678,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1453798,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1474919,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1496040,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 1517208,
+          "hitSample": 1453798,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 1474919,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 1496040,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 1517208,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4108,7 +4114,7 @@
         },
         {
           "hitSample": 1580714,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4143,42 +4149,42 @@
         },
         {
           "hitSample": 1750063,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1835058,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1845666,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1856275,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1877491,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1898708,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1919924,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1930485,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4193,22 +4199,22 @@
         },
         {
           "hitSample": 1962166,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1983286,
-          "kind": "BadWheelDown",
+          "kind": "GoodWheelUp",
           "laneIndex": 1
         },
         {
           "hitSample": 2025576,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2046744,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4218,27 +4224,27 @@
         },
         {
           "hitSample": 2110250,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2131419,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2152588,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2173756,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2184333,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4253,7 +4259,7 @@
         },
         {
           "hitSample": 2216061,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4273,32 +4279,32 @@
         },
         {
           "hitSample": 2279519,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2300672,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2311248,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2321825,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2342977,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
           "hitSample": 2385123,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4308,17 +4314,17 @@
         },
         {
           "hitSample": 2416732,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2427268,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2448437,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4333,12 +4339,12 @@
         },
         {
           "hitSample": 2480190,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2490774,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4358,7 +4364,7 @@
         },
         {
           "hitSample": 2575448,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4378,7 +4384,7 @@
         },
         {
           "hitSample": 2628394,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4388,7 +4394,7 @@
         },
         {
           "hitSample": 2660171,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4403,7 +4409,7 @@
         },
         {
           "hitSample": 2723693,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4413,7 +4419,7 @@
         },
         {
           "hitSample": 2766030,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4423,17 +4429,17 @@
         },
         {
           "hitSample": 2787199,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 2797783,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 2808368,
+          "hitSample": 2797783,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 2808368,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4473,17 +4479,17 @@
         },
         {
           "hitSample": 3019990,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 3030638,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 3041287,
+          "hitSample": 3030638,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 3041287,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4493,7 +4499,7 @@
         },
         {
           "hitSample": 3062583,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4508,27 +4514,27 @@
         },
         {
           "hitSample": 3126345,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3147514,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 3168683,
-          "kind": "GoodWheelUp",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 3211036,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 3232220,
+          "hitSample": 3168683,
+          "kind": "BadWheelDown",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 3211036,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 3232220,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4543,12 +4549,12 @@
         },
         {
           "hitSample": 3316863,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3338000,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4573,12 +4579,12 @@
         },
         {
           "hitSample": 3401474,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3412058,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4588,12 +4594,12 @@
         },
         {
           "hitSample": 3443811,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3454387,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4603,17 +4609,17 @@
         },
         {
           "hitSample": 3486116,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3507269,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3517845,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4628,7 +4634,7 @@
         },
         {
           "hitSample": 3570759,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4638,7 +4644,7 @@
         },
         {
           "hitSample": 3613096,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4648,7 +4654,7 @@
         },
         {
           "hitSample": 3634137,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4658,7 +4664,7 @@
         },
         {
           "hitSample": 3655177,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4683,12 +4689,12 @@
         },
         {
           "hitSample": 3781869,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3803038,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4703,27 +4709,27 @@
         },
         {
           "hitSample": 3866544,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3887712,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3951218,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3961803,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3972387,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4748,17 +4754,17 @@
         },
         {
           "hitSample": 4078262,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4120632,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4141816,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4768,42 +4774,42 @@
         },
         {
           "hitSample": 4205370,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4226555,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4290109,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4300693,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4311277,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4332446,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4353615,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4374783,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4813,7 +4819,7 @@
         },
         {
           "hitSample": 4396032,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4833,12 +4839,12 @@
         },
         {
           "hitSample": 4470370,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4480963,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4848,7 +4854,7 @@
         },
         {
           "hitSample": 4502147,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4858,7 +4864,7 @@
         },
         {
           "hitSample": 4544516,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4873,7 +4879,7 @@
         },
         {
           "hitSample": 4576269,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4898,7 +4904,7 @@
         },
         {
           "hitSample": 4671496,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4913,12 +4919,12 @@
         },
         {
           "hitSample": 4734954,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4756107,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4928,12 +4934,12 @@
         },
         {
           "hitSample": 4798412,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4819549,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -4943,12 +4949,12 @@
         },
         {
           "hitSample": 4861822,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4882959,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -4958,12 +4964,12 @@
         },
         {
           "hitSample": 4925232,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4946369,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5003,7 +5009,7 @@
         },
         {
           "hitSample": 5094517,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5013,17 +5019,17 @@
         },
         {
           "hitSample": 5136854,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5158103,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5179352,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5033,7 +5039,7 @@
         },
         {
           "hitSample": 5221849,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5043,7 +5049,7 @@
         },
         {
           "hitSample": 5243018,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5063,17 +5069,17 @@
         },
         {
           "hitSample": 5306524,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5317108,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5327692,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5088,27 +5094,27 @@
         },
         {
           "hitSample": 5370030,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5391198,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5412383,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5433568,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5475937,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5118,7 +5124,7 @@
         },
         {
           "hitSample": 5539539,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5128,12 +5134,12 @@
         },
         {
           "hitSample": 5603109,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5645478,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5148,32 +5154,32 @@
         },
         {
           "hitSample": 5708936,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5730089,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5740649,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5751209,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5761770,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5772330,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5183,7 +5189,7 @@
         },
         {
           "hitSample": 5814571,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5198,7 +5204,7 @@
         },
         {
           "hitSample": 5856748,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5233,12 +5239,12 @@
         },
         {
           "hitSample": 6046786,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6067955,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5248,7 +5254,7 @@
         },
         {
           "hitSample": 6110228,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5258,27 +5264,27 @@
         },
         {
           "hitSample": 6173654,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6184230,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 6194807,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 6215959,
+          "hitSample": 6194807,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 6215959,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 6237112,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5298,17 +5304,17 @@
         },
         {
           "hitSample": 6321787,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 6342955,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 6364124,
+          "hitSample": 6342955,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 6364124,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5323,12 +5329,12 @@
         },
         {
           "hitSample": 6427694,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6448926,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5338,7 +5344,7 @@
         },
         {
           "hitSample": 6491392,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5358,7 +5364,7 @@
         },
         {
           "hitSample": 6576130,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5368,12 +5374,12 @@
         },
         {
           "hitSample": 6618564,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6639780,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5383,12 +5389,12 @@
         },
         {
           "hitSample": 6682294,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6703590,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5403,12 +5409,12 @@
         },
         {
           "hitSample": 6756776,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6767368,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5418,7 +5424,7 @@
         },
         {
           "hitSample": 6788553,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5438,17 +5444,17 @@
         },
         {
           "hitSample": 6852091,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 6862675,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 6873259,
+          "hitSample": 6862675,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 6873259,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5468,7 +5474,7 @@
         },
         {
           "hitSample": 6936733,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5478,12 +5484,12 @@
         },
         {
           "hitSample": 6957870,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6979007,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5498,22 +5504,22 @@
         },
         {
           "hitSample": 7042481,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7063649,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 7084818,
+          "hitSample": 7063649,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 7084818,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 7105986,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5523,12 +5529,12 @@
         },
         {
           "hitSample": 7148324,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7169492,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5548,7 +5554,7 @@
         },
         {
           "hitSample": 7254167,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5578,12 +5584,12 @@
         },
         {
           "hitSample": 7360138,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7381307,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5593,7 +5599,7 @@
         },
         {
           "hitSample": 7423644,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5603,7 +5609,7 @@
         },
         {
           "hitSample": 7444797,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5618,17 +5624,17 @@
         },
         {
           "hitSample": 7508255,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7529407,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7550560,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5638,12 +5644,12 @@
         },
         {
           "hitSample": 7677604,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7688180,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5663,7 +5669,7 @@
         },
         {
           "hitSample": 7762214,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5673,7 +5679,7 @@
         },
         {
           "hitSample": 7783447,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5688,32 +5694,32 @@
         },
         {
           "hitSample": 7825912,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7847145,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7857689,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7868234,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7889322,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 7899867,
+          "hitSample": 7857689,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 7868234,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 7889322,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 7899867,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5723,7 +5729,7 @@
         },
         {
           "hitSample": 7931500,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5743,7 +5749,7 @@
         },
         {
           "hitSample": 7973837,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5753,12 +5759,12 @@
         },
         {
           "hitSample": 8016174,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8037263,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5768,7 +5774,7 @@
         },
         {
           "hitSample": 8079440,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5783,7 +5789,7 @@
         },
         {
           "hitSample": 8185203,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
@@ -5798,7 +5804,7 @@
         },
         {
           "hitSample": 8248709,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -5813,7 +5819,7 @@
         },
         {
           "hitSample": 8280462,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5823,17 +5829,17 @@
         },
         {
           "hitSample": 8301631,
-          "kind": "BadTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 8312215,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 8333384,
+          "hitSample": 8312215,
           "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 8333384,
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5841,7 +5847,13 @@
           "kind": "BadTap",
           "laneIndex": 1
         }
-      ]
+      ],
+      "colorPatternVersion": "multi_motif_anti_repeat_v1",
+      "colorPatternSeed": 6085272572894150457,
+      "colorPatternBankSize": 194,
+      "colorUniqueEightPatternCount": 109,
+      "colorRepeatedFourBlockCount": 8,
+      "colorSwitchPercent": 55.396
     },
     {
       "difficulty": "HARD",
@@ -5849,8 +5861,8 @@
       "activeBeatCount": 394,
       "halfBeatAllowed": true,
       "noteSpeedWorldUnitsPerSecond": 7.9375,
-      "colorRunLength": 2,
-      "colorPattern": "equalizer_dominant_band",
+      "colorRunLength": 3,
+      "colorPattern": "multi_motif_anti_repeat",
       "burstNoteCount": 138,
       "quarterBurstNoteCount": 0,
       "halfBeatSelectionPolicy": "highlight_or_equalizer_rise_or_loudness_rise_or_bps_rise_or_audio_supported_groove",
@@ -5974,7 +5986,7 @@
         },
         {
           "hitSample": 162287,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -5989,7 +6001,7 @@
         },
         {
           "hitSample": 194040,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6019,7 +6031,7 @@
         },
         {
           "hitSample": 289299,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6029,7 +6041,7 @@
         },
         {
           "hitSample": 331764,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6044,17 +6056,17 @@
         },
         {
           "hitSample": 374357,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 395654,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
           "hitSample": 416823,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6069,7 +6081,7 @@
         },
         {
           "hitSample": 480329,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6079,12 +6091,12 @@
         },
         {
           "hitSample": 511962,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 522506,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6104,37 +6116,37 @@
         },
         {
           "hitSample": 607020,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 617605,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 628189,
-          "kind": "BadTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 649358,
-          "kind": "GoodWheelUp",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 670606,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 691855,
+          "hitSample": 649358,
+          "kind": "BadWheelDown",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 670606,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 691855,
+          "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 702479,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6144,17 +6156,17 @@
         },
         {
           "hitSample": 723728,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 734352,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 755537,
+          "hitSample": 734352,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 755537,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6164,7 +6176,7 @@
         },
         {
           "hitSample": 776722,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6174,7 +6186,7 @@
         },
         {
           "hitSample": 819091,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
@@ -6184,12 +6196,12 @@
         },
         {
           "hitSample": 861428,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 872013,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6199,7 +6211,7 @@
         },
         {
           "hitSample": 903765,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
@@ -6214,12 +6226,12 @@
         },
         {
           "hitSample": 956527,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 967079,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6229,7 +6241,7 @@
         },
         {
           "hitSample": 998768,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6239,7 +6251,7 @@
         },
         {
           "hitSample": 1030521,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6249,12 +6261,12 @@
         },
         {
           "hitSample": 1072859,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1094027,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6284,7 +6296,7 @@
         },
         {
           "hitSample": 1221039,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6304,7 +6316,7 @@
         },
         {
           "hitSample": 1295129,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6314,7 +6326,7 @@
         },
         {
           "hitSample": 1326882,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6324,17 +6336,17 @@
         },
         {
           "hitSample": 1348051,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1369220,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1390388,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6354,17 +6366,17 @@
         },
         {
           "hitSample": 1443238,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1453798,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1464359,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6374,17 +6386,17 @@
         },
         {
           "hitSample": 1496040,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1517208,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 1538377,
+          "hitSample": 1517208,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 1538377,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6394,7 +6406,7 @@
         },
         {
           "hitSample": 1559545,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6404,22 +6416,22 @@
         },
         {
           "hitSample": 1601883,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 1623051,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 1633636,
+          "hitSample": 1623051,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 1633636,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 1644220,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6434,12 +6446,12 @@
         },
         {
           "hitSample": 1686557,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1697142,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6459,17 +6471,17 @@
         },
         {
           "hitSample": 1760688,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1771312,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1792561,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6499,7 +6511,7 @@
         },
         {
           "hitSample": 1877491,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6519,17 +6531,17 @@
         },
         {
           "hitSample": 1930485,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1941045,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 1951605,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6544,7 +6556,7 @@
         },
         {
           "hitSample": 2004407,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6569,17 +6581,17 @@
         },
         {
           "hitSample": 2089082,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2110250,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2131419,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6604,7 +6616,7 @@
         },
         {
           "hitSample": 2205485,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6614,7 +6626,7 @@
         },
         {
           "hitSample": 2226638,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6644,17 +6656,17 @@
         },
         {
           "hitSample": 2311248,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2321825,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2342977,
-          "kind": "BadWheelDown",
+          "kind": "GoodWheelUp",
           "laneIndex": 1
         },
         {
@@ -6664,17 +6676,17 @@
         },
         {
           "hitSample": 2385123,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 2406195,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 2416732,
+          "hitSample": 2406195,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 2416732,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6684,7 +6696,7 @@
         },
         {
           "hitSample": 2437852,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6699,7 +6711,7 @@
         },
         {
           "hitSample": 2469605,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6709,12 +6721,12 @@
         },
         {
           "hitSample": 2490774,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2511943,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6729,7 +6741,7 @@
         },
         {
           "hitSample": 2554280,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6739,22 +6751,22 @@
         },
         {
           "hitSample": 2596617,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2607209,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2617802,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2628394,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6774,12 +6786,12 @@
         },
         {
           "hitSample": 2681356,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2702524,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6789,7 +6801,7 @@
         },
         {
           "hitSample": 2734277,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6799,17 +6811,17 @@
         },
         {
           "hitSample": 2766030,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2776615,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2787199,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6819,37 +6831,37 @@
         },
         {
           "hitSample": 2808368,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2829536,
-          "kind": "BadWheelDown",
+          "kind": "GoodWheelUp",
           "laneIndex": 1
         },
         {
           "hitSample": 2850705,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2871857,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2893010,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2914163,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 2935315,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6859,7 +6871,7 @@
         },
         {
           "hitSample": 2977653,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6869,7 +6881,7 @@
         },
         {
           "hitSample": 3009406,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6879,12 +6891,12 @@
         },
         {
           "hitSample": 3030638,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3041287,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6894,7 +6906,7 @@
         },
         {
           "hitSample": 3062583,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6904,12 +6916,12 @@
         },
         {
           "hitSample": 3083880,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3105177,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6924,7 +6936,7 @@
         },
         {
           "hitSample": 3147514,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6934,7 +6946,7 @@
         },
         {
           "hitSample": 3189851,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6944,7 +6956,7 @@
         },
         {
           "hitSample": 3232220,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6954,17 +6966,17 @@
         },
         {
           "hitSample": 3253405,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3274590,
-          "kind": "BadWheelDown",
+          "kind": "GoodWheelUp",
           "laneIndex": 1
         },
         {
           "hitSample": 3295726,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6979,7 +6991,7 @@
         },
         {
           "hitSample": 3348568,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -6989,7 +7001,7 @@
         },
         {
           "hitSample": 3369721,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -6999,7 +7011,7 @@
         },
         {
           "hitSample": 3390889,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7014,22 +7026,22 @@
         },
         {
           "hitSample": 3422642,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 3443811,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 3454387,
+          "hitSample": 3443811,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 3454387,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 3464964,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7044,12 +7056,12 @@
         },
         {
           "hitSample": 3496693,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3507269,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7069,7 +7081,7 @@
         },
         {
           "hitSample": 3570759,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7079,12 +7091,12 @@
         },
         {
           "hitSample": 3613096,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3623616,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7114,7 +7126,7 @@
         },
         {
           "hitSample": 3697259,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7139,12 +7151,12 @@
         },
         {
           "hitSample": 3803038,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3824207,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7174,12 +7186,12 @@
         },
         {
           "hitSample": 3930050,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 3951218,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7189,7 +7201,7 @@
         },
         {
           "hitSample": 3972387,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7199,17 +7211,17 @@
         },
         {
           "hitSample": 3993556,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4004140,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4014724,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7229,7 +7241,7 @@
         },
         {
           "hitSample": 4099447,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7249,7 +7261,7 @@
         },
         {
           "hitSample": 4163001,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7259,7 +7271,7 @@
         },
         {
           "hitSample": 4205370,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7269,17 +7281,17 @@
         },
         {
           "hitSample": 4226555,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4247739,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4268924,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7289,7 +7301,7 @@
         },
         {
           "hitSample": 4300693,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7299,12 +7311,12 @@
         },
         {
           "hitSample": 4321862,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4332446,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7319,7 +7331,7 @@
         },
         {
           "hitSample": 4374783,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7334,12 +7346,12 @@
         },
         {
           "hitSample": 4406656,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4417281,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7364,7 +7376,7 @@
         },
         {
           "hitSample": 4480963,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7374,7 +7386,7 @@
         },
         {
           "hitSample": 4502147,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7384,7 +7396,7 @@
         },
         {
           "hitSample": 4523332,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7394,17 +7406,17 @@
         },
         {
           "hitSample": 4555101,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 4565685,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 4576269,
+          "hitSample": 4565685,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 4576269,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7414,17 +7426,17 @@
         },
         {
           "hitSample": 4597438,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4608022,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4629191,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7439,12 +7451,12 @@
         },
         {
           "hitSample": 4682073,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 4692649,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7454,17 +7466,17 @@
         },
         {
           "hitSample": 4734954,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 4745531,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 4756107,
+          "hitSample": 4745531,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 4756107,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7474,7 +7486,7 @@
         },
         {
           "hitSample": 4798412,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7484,7 +7496,7 @@
         },
         {
           "hitSample": 4840685,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7499,17 +7511,17 @@
         },
         {
           "hitSample": 4904095,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 4925232,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 4946369,
+          "hitSample": 4925232,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 4946369,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7519,7 +7531,7 @@
         },
         {
           "hitSample": 4988674,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7529,17 +7541,17 @@
         },
         {
           "hitSample": 5031011,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5041596,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5052180,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7554,7 +7566,7 @@
         },
         {
           "hitSample": 5105102,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7579,17 +7591,17 @@
         },
         {
           "hitSample": 5179352,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5200600,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5221849,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7604,12 +7616,12 @@
         },
         {
           "hitSample": 5253602,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5264186,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7634,7 +7646,7 @@
         },
         {
           "hitSample": 5327692,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7654,7 +7666,7 @@
         },
         {
           "hitSample": 5370030,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7664,22 +7676,22 @@
         },
         {
           "hitSample": 5412383,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 5433568,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 5454752,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 5475937,
+          "hitSample": 5433568,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 5454752,
           "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 5475937,
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7689,7 +7701,7 @@
         },
         {
           "hitSample": 5518338,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7699,7 +7711,7 @@
         },
         {
           "hitSample": 5560739,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7709,7 +7721,7 @@
         },
         {
           "hitSample": 5592516,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7719,22 +7731,22 @@
         },
         {
           "hitSample": 5624293,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 5645478,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 5666631,
+          "hitSample": 5645478,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 5666631,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 5687783,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7744,12 +7756,12 @@
         },
         {
           "hitSample": 5730089,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5740649,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7764,7 +7776,7 @@
         },
         {
           "hitSample": 5772330,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7774,7 +7786,7 @@
         },
         {
           "hitSample": 5793450,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7784,22 +7796,22 @@
         },
         {
           "hitSample": 5825115,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 5835660,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 5846204,
+          "hitSample": 5835660,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 5846204,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 5856748,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7814,12 +7826,12 @@
         },
         {
           "hitSample": 5898926,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5920014,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7829,27 +7841,27 @@
         },
         {
           "hitSample": 5962192,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 5983280,
-          "kind": "BadTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 5993865,
-          "kind": "BadTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 6004449,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 6025618,
+          "hitSample": 5993865,
+          "kind": "GoodTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 6004449,
           "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 6025618,
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7859,7 +7871,7 @@
         },
         {
           "hitSample": 6067955,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7869,7 +7881,7 @@
         },
         {
           "hitSample": 6110228,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7879,17 +7891,17 @@
         },
         {
           "hitSample": 6152501,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6163078,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6173654,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7904,17 +7916,17 @@
         },
         {
           "hitSample": 6205383,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6215959,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6237112,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7924,12 +7936,12 @@
         },
         {
           "hitSample": 6258281,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6279449,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7939,7 +7951,7 @@
         },
         {
           "hitSample": 6321787,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -7949,7 +7961,7 @@
         },
         {
           "hitSample": 6364124,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7974,7 +7986,7 @@
         },
         {
           "hitSample": 6448926,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7984,7 +7996,7 @@
         },
         {
           "hitSample": 6491392,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -7994,7 +8006,7 @@
         },
         {
           "hitSample": 6533761,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8004,12 +8016,12 @@
         },
         {
           "hitSample": 6576130,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6597347,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8019,7 +8031,7 @@
         },
         {
           "hitSample": 6639780,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8029,17 +8041,17 @@
         },
         {
           "hitSample": 6682294,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6703590,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6714239,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8069,7 +8081,7 @@
         },
         {
           "hitSample": 6788553,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8079,7 +8091,7 @@
         },
         {
           "hitSample": 6809737,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8124,17 +8136,17 @@
         },
         {
           "hitSample": 6926165,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6936733,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 6947302,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8149,22 +8161,22 @@
         },
         {
           "hitSample": 6979007,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7000143,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 7021312,
+          "hitSample": 7000143,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 7021312,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 7042481,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8184,17 +8196,17 @@
         },
         {
           "hitSample": 7127155,
-          "kind": "BadTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7148324,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 7169492,
+          "hitSample": 7148324,
           "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 7169492,
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8204,7 +8216,7 @@
         },
         {
           "hitSample": 7190661,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8214,7 +8226,7 @@
         },
         {
           "hitSample": 7232998,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8224,7 +8236,7 @@
         },
         {
           "hitSample": 7275368,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8239,22 +8251,22 @@
         },
         {
           "hitSample": 7338970,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7349554,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 7360138,
+          "hitSample": 7349554,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 7360138,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 7370723,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8284,7 +8296,7 @@
         },
         {
           "hitSample": 7444797,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8309,22 +8321,22 @@
         },
         {
           "hitSample": 7508255,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7529407,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7550560,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7571713,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8349,7 +8361,7 @@
         },
         {
           "hitSample": 7677604,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8364,7 +8376,7 @@
         },
         {
           "hitSample": 7709333,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8374,7 +8386,7 @@
         },
         {
           "hitSample": 7730486,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8404,27 +8416,27 @@
         },
         {
           "hitSample": 7804680,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7815296,
-          "kind": "GoodTap",
-          "laneIndex": 1
-        },
-        {
-          "hitSample": 7825912,
           "kind": "BadTap",
           "laneIndex": 1
         },
         {
-          "hitSample": 7847145,
+          "hitSample": 7815296,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
+          "hitSample": 7825912,
           "kind": "GoodTap",
           "laneIndex": 1
         },
         {
+          "hitSample": 7847145,
+          "kind": "BadTap",
+          "laneIndex": 1
+        },
+        {
           "hitSample": 7857689,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8444,17 +8456,17 @@
         },
         {
           "hitSample": 7899867,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7910411,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7931500,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8469,12 +8481,12 @@
         },
         {
           "hitSample": 7963253,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 7973837,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8499,17 +8511,17 @@
         },
         {
           "hitSample": 8058352,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8068896,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8079440,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8524,7 +8536,7 @@
         },
         {
           "hitSample": 8121697,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8534,7 +8546,7 @@
         },
         {
           "hitSample": 8153450,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8544,7 +8556,7 @@
         },
         {
           "hitSample": 8185203,
-          "kind": "GoodWheelUp",
+          "kind": "BadWheelDown",
           "laneIndex": 1
         },
         {
@@ -8554,7 +8566,7 @@
         },
         {
           "hitSample": 8227541,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
@@ -8564,7 +8576,7 @@
         },
         {
           "hitSample": 8248709,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8574,7 +8586,7 @@
         },
         {
           "hitSample": 8291047,
-          "kind": "GoodTap",
+          "kind": "BadTap",
           "laneIndex": 1
         },
         {
@@ -8599,15 +8611,21 @@
         },
         {
           "hitSample": 8365137,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         },
         {
           "hitSample": 8375721,
-          "kind": "BadTap",
+          "kind": "GoodTap",
           "laneIndex": 1
         }
-      ]
+      ],
+      "colorPatternVersion": "multi_motif_anti_repeat_v1",
+      "colorPatternSeed": 5703414310671518013,
+      "colorPatternBankSize": 470,
+      "colorUniqueEightPatternCount": 106,
+      "colorRepeatedFourBlockCount": 12,
+      "colorSwitchPercent": 53.861
     }
   ]
 }

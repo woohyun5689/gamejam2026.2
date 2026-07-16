@@ -97,6 +97,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         public float[] OnsetStrength;
         public float[] EnergyEnvelope;
         public bool UsesTimingOverride;
+        public string MoodDescription;
         public readonly List<float> BeatTimes = new List<float>();
     }
 
@@ -1941,7 +1942,13 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             return "NO SONG";
         }
 
-        return songName.Trim();
+        string title = songName.Trim();
+        if (string.Equals(title, "Colorful Summer _\uCEEC\uB7EC\uD480 \uC378\uBA38_", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Colorful Summer";
+        }
+
+        return title;
     }
 
     private static Texture2D GetSongAlbumArt(string songName)
@@ -2089,83 +2096,307 @@ public sealed class RhythmGamePrototype : MonoBehaviour
 
     private static string GetSongMoodDescription(string songName, SongAnalysis analysis)
     {
-        string key = string.IsNullOrWhiteSpace(songName) ? string.Empty : songName.Trim().ToLowerInvariant();
-        if (key.Contains("bhutan") || key.Contains("부탄"))
+        if (!IsAnalysisUsable(analysis))
         {
-            return "맑고 이국적인 멜로디 위로 가벼운 리듬이 흐르는, 산뜻한 여행 같은 곡.";
+            return "곡의 박자와 에너지 흐름을 분석하고 있습니다...";
         }
 
-        if (key.Contains("bubblegum arcade"))
+        if (string.IsNullOrEmpty(analysis.MoodDescription))
         {
-            return "통통 튀는 신스와 단단한 비트가 이어지는, 달콤하고 경쾌한 오락실 팝.";
+            analysis.MoodDescription = BuildSongMoodDescription(songName, analysis);
         }
 
-        if (key.Contains("colorful summer") || key.Contains("컬러풀 썸머"))
+        return analysis.MoodDescription;
+    }
+
+    private static string BuildSongMoodDescription(string songName, SongAnalysis analysis)
+    {
+        int sampleCount = Mathf.Min(analysis.EnergyEnvelope.Length, analysis.OnsetStrength.Length);
+        if (sampleCount < 3)
         {
-            return "빠른 비트와 반짝이는 고역이 쉴 새 없이 터지는, 화려하고 에너지 넘치는 여름.";
+            return "곡의 박자와 에너지 흐름을 분석하고 있습니다...";
         }
 
-        if (key.Contains("빛난 여름의 기적"))
-        {
-            return "반짝이는 사운드와 감성적인 진행이 어우러진, 벅차고 청량한 여름의 순간.";
-        }
+        const int sectionCount = 5;
+        float[] sectionEnergy = new float[sectionCount];
+        int[] sectionSamples = new int[sectionCount];
+        double energyTotal = 0.0;
+        double energySquaredTotal = 0.0;
+        int strongAttackCount = 0;
+        int lastStrongAttackIndex = -100000;
+        int minimumAttackGap = Mathf.Max(
+            1,
+            Mathf.RoundToInt(
+                analysis.EnvelopeRate * Mathf.Clamp(analysis.BeatDuration * 0.22f, 0.08f, 0.16f)));
 
-        if (key.Contains("옥수수 밭의 춤"))
+        for (int i = 0; i < sampleCount; i++)
         {
-            return "따뜻한 음색 위로 촘촘한 리듬이 뛰노는, 익살스럽고 포근한 미드템포 춤곡.";
-        }
+            float energy = analysis.EnergyEnvelope[i];
+            energyTotal += energy;
+            energySquaredTotal += energy * energy;
 
-        if (key.Contains("우리만의 여름"))
-        {
-            return "선명한 신스와 힘 있는 사운드가 펼쳐지는, 추억과 설렘이 섞인 여름 팝.";
-        }
+            int section = Mathf.Min(sectionCount - 1, i * sectionCount / sampleCount);
+            sectionEnergy[section] += energy;
+            sectionSamples[section]++;
 
-        if (key.Contains("파란 조각"))
-        {
-            return "여유로운 박자와 맑은 음색이 잔잔히 번지는, 시원하고 서정적인 곡.";
-        }
-
-        if (key.Contains("한여름 밤의 바람"))
-        {
-            return "부드러운 다이내믹과 밝은 멜로디가 스치는, 산뜻한 밤바람 같은 곡.";
-        }
-
-        if (key.Contains("한여름 밤의 주파수"))
-        {
-            return "빠른 템포와 전자음이 밤공기를 가르는, 몽환적이면서 질주감 있는 신스 팝.";
-        }
-
-        if (key.Contains("한여름 밤의 질주"))
-        {
-            return "묵직한 비트와 어두운 색채가 속도를 끌어올리는, 긴장감 있는 야간 질주곡.";
-        }
-
-        if (key.Contains("let_s party") || key.Contains("let's party") || key.Contains("lets party"))
-        {
-            return "강한 에너지와 반짝이는 고역이 끝까지 밀어붙이는, 밝고 신나는 파티 트랙.";
-        }
-
-        if (analysis != null)
-        {
-            if (analysis.Bpm >= 140f)
+            if (i <= 0 || i >= sampleCount - 1 || i - lastStrongAttackIndex < minimumAttackGap)
             {
-                return "빠른 템포와 촘촘한 리듬이 몰아치는, 속도감과 에너지가 강한 곡.";
+                continue;
             }
 
-            if (analysis.Bpm >= 118f)
+            float onset = analysis.OnsetStrength[i];
+            if (onset >= 0.34f
+                && onset >= analysis.OnsetStrength[i - 1]
+                && onset > analysis.OnsetStrength[i + 1])
             {
-                return "경쾌한 비트와 선명한 멜로디가 어우러진, 활기차고 밝은 분위기의 곡.";
+                strongAttackCount++;
+                lastStrongAttackIndex = i;
             }
-
-            if (analysis.Bpm >= 95f)
-            {
-                return "안정적인 리듬과 편안한 흐름이 이어지는, 기분 좋게 몸을 맡길 수 있는 곡.";
-            }
-
-            return "느긋한 박자와 여유로운 멜로디가 번지는, 차분하고 감성적인 분위기의 곡.";
         }
 
-        return "리듬과 멜로디의 분위기를 분석하고 있습니다...";
+        float averageEnergy = (float)(energyTotal / sampleCount);
+        float energyVariance = Mathf.Max(
+            0f,
+            (float)(energySquaredTotal / sampleCount - averageEnergy * averageEnergy));
+        float energyDeviation = Mathf.Sqrt(energyVariance);
+        float minimumSectionEnergy = float.MaxValue;
+        float maximumSectionEnergy = float.MinValue;
+        int peakSection = 0;
+        for (int i = 0; i < sectionCount; i++)
+        {
+            sectionEnergy[i] /= Mathf.Max(1, sectionSamples[i]);
+            if (sectionEnergy[i] < minimumSectionEnergy)
+            {
+                minimumSectionEnergy = sectionEnergy[i];
+            }
+
+            if (sectionEnergy[i] > maximumSectionEnergy)
+            {
+                maximumSectionEnergy = sectionEnergy[i];
+                peakSection = i;
+            }
+        }
+
+        float analyzedDuration = sampleCount / analysis.EnvelopeRate;
+        float analyzedBeatCount = Mathf.Max(1f, analyzedDuration / Mathf.Max(0.1f, analysis.BeatDuration));
+        float attacksPerBeat = strongAttackCount / analyzedBeatCount;
+        float beatOnsetTotal = 0f;
+        float halfBeatOnsetTotal = 0f;
+        int beatSampleCount = 0;
+        for (int i = 0; i < analysis.BeatTimes.Count; i++)
+        {
+            float beatTime = analysis.BeatTimes[i];
+            float halfBeatTime = i + 1 < analysis.BeatTimes.Count
+                ? (beatTime + analysis.BeatTimes[i + 1]) * 0.5f
+                : beatTime + analysis.BeatDuration * 0.5f;
+            if (halfBeatTime >= analyzedDuration)
+            {
+                break;
+            }
+
+            beatOnsetTotal += SampleEnvelope(analysis.OnsetStrength, analysis.EnvelopeRate, beatTime);
+            halfBeatOnsetTotal += SampleEnvelope(analysis.OnsetStrength, analysis.EnvelopeRate, halfBeatTime);
+            beatSampleCount++;
+        }
+
+        float beatOnset = beatOnsetTotal / Mathf.Max(1, beatSampleCount);
+        float halfBeatOnset = halfBeatOnsetTotal / Mathf.Max(1, beatSampleCount);
+        float sectionSpread = maximumSectionEnergy - minimumSectionEnergy;
+        int phraseSeed = CreateStableSeed(string.IsNullOrWhiteSpace(songName) ? "NO SONG" : songName.Trim());
+        string tempo = DescribeSongTempo(analysis.Bpm, phraseSeed);
+        string rhythm = DescribeSongRhythm(attacksPerBeat, beatOnset, halfBeatOnset, phraseSeed);
+        string arc = DescribeSongEnergyArc(peakSection, sectionSpread, phraseSeed);
+        string dynamics = DescribeSongDynamics(averageEnergy, energyDeviation, sectionSpread, phraseSeed);
+        return tempo + "에 " + rhythm + ". " + arc + ", " + dynamics + ".";
+    }
+
+    private static string DescribeSongTempo(float bpm, int seed)
+    {
+        if (bpm >= 158f)
+        {
+            return PickMoodText(seed, 11, "숨 가쁘게 달리는 초고속 박자", "쉴 틈 없이 몰아치는 빠른 템포", "강하게 질주하는 초고속 흐름");
+        }
+
+        if (bpm >= 140f)
+        {
+            return PickMoodText(seed, 13, "빠르게 밀어붙이는 템포", "탄력 있게 달리는 빠른 박자", "속도감 있게 전진하는 흐름");
+        }
+
+        if (bpm >= 122f)
+        {
+            return PickMoodText(seed, 17, "경쾌하게 달리는 중고속 박자", "가볍고 빠른 템포", "탄력 있는 경쾌한 흐름");
+        }
+
+        if (bpm >= 105f)
+        {
+            return PickMoodText(seed, 19, "단단하게 흐르는 중간 템포", "안정감 있는 미드 템포", "적당한 속도로 나아가는 박자");
+        }
+
+        if (bpm >= 90f)
+        {
+            return PickMoodText(seed, 23, "여유 있는 중저속 박자", "차분하게 이어지는 템포", "느긋한 호흡의 리듬");
+        }
+
+        return PickMoodText(seed, 29, "천천히 펼쳐지는 박자", "긴 호흡으로 흐르는 느린 템포", "여백을 두고 움직이는 리듬");
+    }
+
+    private static string DescribeSongRhythm(float attacksPerBeat, float beatOnset, float halfBeatOnset, int seed)
+    {
+        if (attacksPerBeat >= 1f && halfBeatOnset >= beatOnset * 0.85f)
+        {
+            return PickMoodText(
+                seed,
+                110,
+                "반박 타격이 촘촘히 맞물린다",
+                "주박 사이 잔타가 선명하게 튄다",
+                "엇박과 반박이 활발하게 끼어든다",
+                "반박 어택이 리듬 사이를 파고든다",
+                "박 사이의 잔타가 탄력 있게 이어진다");
+        }
+
+        if (attacksPerBeat >= 1.55f)
+        {
+            return PickMoodText(
+                seed,
+                110,
+                "짧은 어택이 빽빽하게 이어진다",
+                "촘촘한 타격점이 밀도를 높인다",
+                "잔타가 끊임없이 흐름을 채운다",
+                "연속 어택이 빠르게 밀도를 쌓는다",
+                "짧은 타격이 쉼 없이 맞물린다");
+        }
+
+        if (beatOnset >= halfBeatOnset * 1.35f)
+        {
+            return PickMoodText(
+                seed,
+                110,
+                "강한 주박이 중심을 또렷이 잡는다",
+                "정박의 타격감이 선명하게 박힌다",
+                "주요 박이 힘 있게 흐름을 이끈다",
+                "굵은 정박이 리듬의 축을 세운다",
+                "주박의 압력이 선명하게 이어진다");
+        }
+
+        if (attacksPerBeat >= 0.75f)
+        {
+            return PickMoodText(
+                seed,
+                110,
+                "고른 타격점이 자연스럽게 이어진다",
+                "박마다 안정적인 어택이 놓인다",
+                "규칙적인 타격이 흐름을 단단히 잇는다",
+                "타격이 일정한 간격으로 이어진다",
+                "고른 어택이 박자를 매끄럽게 잇는다");
+        }
+
+        return PickMoodText(
+            seed,
+            110,
+            "넓은 간격의 타격이 여운을 살린다",
+            "성긴 어택이 긴 호흡을 만든다",
+            "여유 있는 타격점이 공간을 남긴다",
+            "드문 타격이 긴 여운을 만든다",
+            "간결한 어택이 넓은 공간을 살린다");
+    }
+
+    private static string DescribeSongEnergyArc(int peakSection, float sectionSpread, int seed)
+    {
+        if (sectionSpread < 0.07f)
+        {
+            return PickMoodText(seed, 53, "곡 전체의 힘이 고르게 이어지고", "처음부터 끝까지 밀도가 일정하고", "큰 굴곡 없이 에너지가 이어지고");
+        }
+
+        switch (peakSection)
+        {
+            case 0:
+                return PickMoodText(seed, 59, "초반부터 힘을 강하게 드러내고", "시작과 함께 에너지가 정점을 찍고", "첫 구간에서 가장 크게 치고 나가고");
+            case 1:
+                return PickMoodText(seed, 61, "초반을 지나 에너지가 빠르게 커지고", "도입 뒤 곧바로 힘이 정점을 찍고", "초반 전개에서 밀도가 크게 오르고");
+            case 2:
+                return PickMoodText(seed, 67, "중반에서 에너지가 정점을 찍고", "곡의 중심부에서 힘이 가장 커지고", "중간 구간에서 흐름이 크게 솟고");
+            case 3:
+                return PickMoodText(seed, 71, "후반 진입과 함께 힘이 크게 솟고", "후반부에서 에너지가 가장 높아지고", "뒤쪽 전개에서 밀도가 정점을 찍고");
+            default:
+                return PickMoodText(seed, 73, "마지막 구간으로 갈수록 고조되고", "후반 끝에서 에너지가 정점을 찍고", "마무리에 가까워질수록 힘이 커지고");
+        }
+    }
+
+    private static string DescribeSongDynamics(float averageEnergy, float energyDeviation, float sectionSpread, int seed)
+    {
+        float dynamicScore = sectionSpread * 0.7f + energyDeviation * 0.3f;
+        if (dynamicScore >= 0.18f)
+        {
+            return PickMoodText(seed, 79, "강약 변화가 크게 출렁인다", "완급 대비가 선명하게 살아난다", "에너지 낙폭이 크게 느껴진다");
+        }
+
+        if (dynamicScore >= 0.10f)
+        {
+            return PickMoodText(seed, 83, "적당한 완급 변화가 흐름을 살린다", "강약이 자연스럽게 파도친다", "구간마다 힘의 차이가 또렷하다");
+        }
+
+        if (averageEnergy >= 0.52f)
+        {
+            return PickMoodText(seed, 89, "높은 압력을 꾸준히 유지한다", "단단한 에너지가 끝까지 이어진다", "힘 있는 밀도를 안정적으로 지킨다");
+        }
+
+        if (averageEnergy <= 0.28f)
+        {
+            return PickMoodText(seed, 97, "부드러운 여백을 안정적으로 남긴다", "가벼운 힘으로 차분하게 이어진다", "낮은 밀도의 편안한 흐름을 만든다");
+        }
+
+        return PickMoodText(seed, 101, "고른 추진력을 끝까지 유지한다", "안정적인 밀도로 흐름을 이어 간다", "일정한 힘으로 곡을 단단히 받친다");
+    }
+
+    private static string PickMoodText(int seed, int salt, string first, string second, string third)
+    {
+        unchecked
+        {
+            uint value = (uint)seed + (uint)salt * 0x9E3779B9u;
+            value ^= value >> 16;
+            value *= 0x7FEB352Du;
+            value ^= value >> 15;
+            switch (value % 3u)
+            {
+                case 0u:
+                    return first;
+                case 1u:
+                    return second;
+                default:
+                    return third;
+            }
+        }
+    }
+
+    private static string PickMoodText(
+        int seed,
+        int salt,
+        string first,
+        string second,
+        string third,
+        string fourth,
+        string fifth)
+    {
+        unchecked
+        {
+            uint value = (uint)seed + (uint)salt * 0x9E3779B9u;
+            value ^= value >> 16;
+            value *= 0x7FEB352Du;
+            value ^= value >> 15;
+            switch (value % 5u)
+            {
+                case 0u:
+                    return first;
+                case 1u:
+                    return second;
+                case 2u:
+                    return third;
+                case 3u:
+                    return fourth;
+                default:
+                    return fifth;
+            }
+        }
     }
 
     private SongAnalysis GetSelectedSongPreviewAnalysis()
@@ -3659,6 +3890,17 @@ public sealed class RhythmGamePrototype : MonoBehaviour
             return;
         }
 
+        if (resultScreenVisible)
+        {
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+            {
+                PlayUiClickSound();
+                ReturnToSongSelectionFromResult();
+            }
+
+            return;
+        }
+
         if (songSelectionVisible)
         {
             if (keyboard != null)
@@ -4346,6 +4588,7 @@ public sealed class RhythmGamePrototype : MonoBehaviour
         lastWheelSignalTime = -999f;
         score = 0;
         combo = 0;
+        bestCombo = 0;
         currentHealth = HealthStart;
         displayedHealth = HealthStart;
         chartFailed = false;
